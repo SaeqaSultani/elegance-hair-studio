@@ -6,6 +6,7 @@ import authRoutes from "./routes/auth.routes.js";
 import serviceRoutes from "./routes/service.routes.js";
 import staffRoutes from "./routes/staff.routes.js";
 import userRoutes from "./routes/user.routes.js";
+import workingHourRoutes from "./routes/working-hour.routes.js";
 
 const app = express();
 
@@ -24,6 +25,5 @@ app.use("/api/auth", authRoutes);
 app.use("/api/services", serviceRoutes);
 app.use("/api/staff", staffRoutes);
 app.use("/api/users", userRoutes);
-
-
+app.use("/api/working-hours", workingHourRoutes);
 export default app;

@@ -105,18 +105,22 @@ model StaffService {
 
 // -------------------- WORKING HOURS --------------------
 
+
 model WorkingHour {
-  id        String @id @default(cuid())
-  staffId   String
-  dayOfWeek Int
-  startMinute Int
-  endMinute   Int
-  isAvailable Boolean @default(true)
+  id               String  @id @default(cuid())
+  staffId          String
+  dayOfWeek        Int
+  startMinute      Int
+  endMinute        Int
+  breakStartMinute Int?
+  breakEndMinute   Int?
+  isAvailable      Boolean @default(true)
 
   staff StaffProfile @relation(fields: [staffId], references: [id], onDelete: Cascade)
 
   @@unique([staffId, dayOfWeek])
 }
+
 
 // -------------------- TIME OFF --------------------
 
