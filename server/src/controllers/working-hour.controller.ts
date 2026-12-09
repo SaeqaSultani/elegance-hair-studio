@@ -81,21 +81,7 @@ export async function saveStaffWorkingHour(
       data: workingHour,
     });
   } catch (error) {
-    // if (
-    //   error instanceof Error &&
-    //   error.message === "Active staff member not found"
-    // ) {
-    //   return res.status(404).json({
-    //     success: false,
-    //     message: error.message,
-    //   });
-    // }
-
-    // return res.status(500).json({
-    //   success: false,
-    //   message: "Failed to save working hours",
-    // });
-
+   
     console.error("Save Working Hours Error:", error);
 
   if (
