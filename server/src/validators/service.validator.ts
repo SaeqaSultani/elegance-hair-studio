@@ -11,7 +11,12 @@ export const createServiceSchema = z.object({
   imageUrl: z.string().url("Invalid image URL").optional(),
 });
 
-export const updateServiceSchema = createServiceSchema.partial();
 
+export const updateServiceSchema = createServiceSchema
+  .partial()
+  .extend({
+    isActive: z.boolean().optional(),
+  });
+  
 export type CreateServiceInput = z.infer<typeof createServiceSchema>;
 export type UpdateServiceInput = z.infer<typeof updateServiceSchema>;

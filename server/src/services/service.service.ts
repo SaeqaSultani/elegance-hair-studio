@@ -44,11 +44,22 @@ export async function updateService(
   });
 }
 
+// Deactivate Service
 export async function deactivateService(id: string) {
   return prisma.service.update({
     where: { id },
     data: {
       isActive: false,
+    },
+  });
+}
+
+// Activate Service
+export async function activateService(id: string) {
+  return prisma.service.update({
+    where: { id },
+    data: {
+      isActive: true,
     },
   });
 }
