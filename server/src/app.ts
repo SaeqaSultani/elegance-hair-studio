@@ -9,6 +9,7 @@ import userRoutes from "./routes/user.routes.js";
 import workingHourRoutes from "./routes/working-hour.routes.js";
 import timeOffRoutes from "./routes/time-off.routes.js";
 import appointmentRoutes from "./routes/appointment.routes.js";
+import salonSettingRoutes from "./routes/salon-setting.routes.js";
 
 const app = express();
 
@@ -36,6 +37,6 @@ app.use("/api/users", userRoutes);
 app.use("/api/working-hours", workingHourRoutes);
 app.use("/api/time-offs", timeOffRoutes);
 app.use("/api/appointments", appointmentRoutes);
-
+app.use("/api/salon-settings", salonSettingRoutes);
 
 export default app;
