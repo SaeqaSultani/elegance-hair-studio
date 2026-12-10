@@ -1,7 +1,40 @@
 
 import type { Request, Response } from "express";
-import { loginSchema, registerSchema } from "../validators/auth.validator.js";
-import { loginUser, registerUser } from "../services/auth.service.js";
+
+import {
+  loginSchema,
+  registerSchema,
+} from "../validators/auth.validator.js";
+
+import {
+  loginUser,
+  registerUser,
+  refreshUserSession,
+  logoutUser,
+} from "../services/auth.service.js";
+
+const cookieOptions = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "lax" as const,
+  path: "/api/auth",
+  maxAge: 7 * 24 * 60 * 60 * 1000,
+};
+
+function getRefreshToken(req: Request): string | undefined {
+  const cookieHeader = req.headers.cookie;
+
+  if (!cookieHeader) {
+    return undefined;
+  }
+
+  const refreshCookie = cookieHeader
+    .split(";")
+    .map((cookie) => cookie.trim())
+    .find((cookie) => cookie.startsWith("refreshToken="));
+
+  return refreshCookie?.substring("refreshToken=".length);
+}
 
 export async function register(req: Request, res: Response) {
   const validation = registerSchema.safeParse(req.body);
@@ -15,16 +48,22 @@ export async function register(req: Request, res: Response) {
 
   try {
     const result = await registerUser(validation.data);
+    const { refreshToken, ...responseData } = result;
+
+    res.cookie("refreshToken", refreshToken, cookieOptions);
 
     return res.status(201).json({
       success: true,
       message: "Account created successfully",
-      data: result,
+      data: responseData,
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Registration failed";
+    const message =
+      error instanceof Error ? error.message : "Registration failed";
 
-    return res.status(message === "Email is already registered" ? 409 : 500).json({
+    return res.status(
+      message === "Email is already registered" ? 409 : 500
+    ).json({
       success: false,
       message,
     });
@@ -43,18 +82,82 @@ export async function login(req: Request, res: Response) {
 
   try {
     const result = await loginUser(validation.data);
+    const { refreshToken, ...responseData } = result;
+
+    res.cookie("refreshToken", refreshToken, cookieOptions);
 
     return res.status(200).json({
       success: true,
       message: "Login successful",
-      data: result,
+      data: responseData,
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Login failed";
+    const message =
+      error instanceof Error ? error.message : "Login failed";
 
-    return res.status(message === "Invalid email or password" ? 401 : 500).json({
+    return res.status(
+      message === "Invalid email or password" ? 401 : 500
+    ).json({
       success: false,
       message,
+    });
+  }
+}
+
+export async function refresh(req: Request, res: Response) {
+  const refreshToken = getRefreshToken(req);
+
+  if (!refreshToken) {
+    return res.status(401).json({
+      success: false,
+      message: "Refresh token is required",
+    });
+  }
+
+  try {
+    const result = await refreshUserSession(refreshToken);
+    const { refreshToken: newRefreshToken, ...responseData } = result;
+
+    res.cookie("refreshToken", newRefreshToken, cookieOptions);
+
+    return res.status(200).json({
+      success: true,
+      message: "Token refreshed successfully",
+      data: responseData,
+    });
+  } catch (error) {
+    res.clearCookie("refreshToken", cookieOptions);
+
+    return res.status(401).json({
+      success: false,
+      message:
+        error instanceof Error
+          ? error.message
+          : "Could not refresh session",
+    });
+  }
+}
+
+export async function logout(req: Request, res: Response) {
+  const refreshToken = getRefreshToken(req);
+
+  try {
+    if (refreshToken) {
+      await logoutUser(refreshToken);
+    }
+
+    res.clearCookie("refreshToken", cookieOptions);
+
+    return res.status(200).json({
+      success: true,
+      message: "Logged out successfully",
+    });
+  } catch {
+    res.clearCookie("refreshToken", cookieOptions);
+
+    return res.status(500).json({
+      success: false,
+      message: "Logout failed",
     });
   }
 }
