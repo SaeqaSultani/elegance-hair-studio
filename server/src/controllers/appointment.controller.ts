@@ -1,25 +1,37 @@
 
 import type { Request, Response } from "express";
-import { getAvailableSlots } from "../services/appointment.service.js";
-import { availableSlotsSchema } from "../validators/appointment.validator.js";
-import { createAppointment } from "../services/appointment.service.js";
-import { createAppointmentSchema } from "../validators/appointment.validator.js";
-import { type AuthRequest } from "../middleware/auth.middleware.js";
-import { getCustomerAppointments } from "../services/appointment.service.js";
-import { cancelCustomerAppointment } from "../services/appointment.service.js";
-import { rescheduleCustomerAppointment } from "../services/appointment.service.js";
-import { getAllAppointments } from "../services/appointment.service.js";
-import { updateAppointmentStatus } from "../services/appointment.service.js";
-import { updateAppointmentStatusSchema } from "../validators/appointment-status.validator.js";
-import { getStaffAppointments,updateStaffAppointmentStatus } from "../services/appointment.service.js";
+import type { AuthRequest } from "../middleware/auth.middleware.js";
 
+import {
+  getAvailableSlots,
+  createAppointment,
+  getCustomerAppointments,
+  cancelCustomerAppointment,
+  rescheduleCustomerAppointment,
+  getAllAppointments,
+  updateAppointmentStatus,
+  getStaffAppointments,
+  updateStaffAppointmentStatus,
+} from "../services/appointment.service.js";
+
+import {
+  availableSlotsSchema,
+  createAppointmentSchema,
+} from "../validators/appointment.validator.js";
+
+import { updateAppointmentStatusSchema } from "../validators/appointment-status.validator.js";
+
+import { sendAppointmentNotification } from "../services/appointment-notification.service.js";
+
+// ==========================================
+// GET AVAILABLE APPOINTMENT SLOTS
+// ==========================================
 
 export async function getAvailableAppointmentSlots(
   req: Request,
   res: Response
 ) {
   try {
-    // Validate query parameters
     const validation = availableSlotsSchema.safeParse({
       serviceId: req.query.serviceId,
       date: req.query.date,
@@ -34,7 +46,6 @@ export async function getAvailableAppointmentSlots(
       });
     }
 
-    // Calculate available slots
     const slots = await getAvailableSlots(validation.data);
 
     return res.status(200).json({
@@ -62,6 +73,10 @@ export async function getAvailableAppointmentSlots(
   }
 }
 
+// ==========================================
+// CREATE APPOINTMENT (CUSTOMER)
+// ==========================================
+
 export async function createNewAppointment(
   req: AuthRequest,
   res: Response
@@ -88,6 +103,18 @@ export async function createNewAppointment(
       req.user.userId,
       validation.data
     );
+
+    try {
+      await sendAppointmentNotification(
+        appointment.id,
+        "BOOKED"
+      );
+    } catch (emailError) {
+      console.error(
+        "Booking email notification failed:",
+        emailError
+      );
+    }
 
     return res.status(201).json({
       success: true,
@@ -127,6 +154,10 @@ export async function createNewAppointment(
   }
 }
 
+// ==========================================
+// GET CUSTOMER APPOINTMENTS
+// ==========================================
+
 export async function getMyAppointments(
   req: AuthRequest,
   res: Response
@@ -158,6 +189,10 @@ export async function getMyAppointments(
   }
 }
 
+// ==========================================
+// CANCEL APPOINTMENT (CUSTOMER)
+// ==========================================
+
 export async function cancelMyAppointment(
   req: AuthRequest,
   res: Response
@@ -172,7 +207,10 @@ export async function cancelMyAppointment(
 
     const appointmentId = req.params.id;
 
-    if (typeof appointmentId !== "string" || !appointmentId) {
+    if (
+      typeof appointmentId !== "string" ||
+      !appointmentId
+    ) {
       return res.status(400).json({
         success: false,
         message: "Invalid appointment ID",
@@ -183,6 +221,25 @@ export async function cancelMyAppointment(
       appointmentId,
       req.user.userId
     );
+
+    if (!appointment) {
+      return res.status(404).json({
+        success: false,
+        message: "Appointment not found",
+      });
+    }
+
+    try {
+      await sendAppointmentNotification(
+        appointment.id,
+        "CANCELLED"
+      );
+    } catch (emailError) {
+      console.error(
+        "Appointment cancellation email failed:",
+        emailError
+      );
+    }
 
     return res.status(200).json({
       success: true,
@@ -209,6 +266,9 @@ export async function cancelMyAppointment(
   }
 }
 
+// ==========================================
+// RESCHEDULE APPOINTMENT (CUSTOMER)
+// ==========================================
 
 export async function rescheduleMyAppointment(
   req: AuthRequest,
@@ -224,7 +284,10 @@ export async function rescheduleMyAppointment(
 
     const appointmentId = req.params.id;
 
-    if (typeof appointmentId !== "string" || !appointmentId) {
+    if (
+      typeof appointmentId !== "string" ||
+      !appointmentId
+    ) {
       return res.status(400).json({
         success: false,
         message: "Invalid appointment ID",
@@ -248,6 +311,25 @@ export async function rescheduleMyAppointment(
       req.user.userId,
       startTime
     );
+
+    if (!appointment) {
+      return res.status(404).json({
+        success: false,
+        message: "Appointment not found",
+      });
+    }
+
+    try {
+      await sendAppointmentNotification(
+        appointment.id,
+        "RESCHEDULED"
+      );
+    } catch (emailError) {
+      console.error(
+        "Appointment reschedule email failed:",
+        emailError
+      );
+    }
 
     return res.status(200).json({
       success: true,
@@ -287,7 +369,9 @@ export async function rescheduleMyAppointment(
   }
 }
 
-
+// ==========================================
+// GET ALL APPOINTMENTS (ADMIN)
+// ==========================================
 
 export async function getAdminAppointments(
   req: Request,
@@ -311,6 +395,9 @@ export async function getAdminAppointments(
   }
 }
 
+// ==========================================
+// UPDATE APPOINTMENT STATUS (ADMIN)
+// ==========================================
 
 export async function updateAdminAppointmentStatus(
   req: Request,
@@ -319,14 +406,19 @@ export async function updateAdminAppointmentStatus(
   try {
     const appointmentId = req.params.id;
 
-    if (typeof appointmentId !== "string" || !appointmentId) {
+    if (
+      typeof appointmentId !== "string" ||
+      !appointmentId
+    ) {
       return res.status(400).json({
         success: false,
         message: "Invalid appointment ID",
       });
     }
 
-    const validation = updateAppointmentStatusSchema.safeParse(req.body);
+    const validation = updateAppointmentStatusSchema.safeParse(
+      req.body
+    );
 
     if (!validation.success) {
       return res.status(400).json({
@@ -340,6 +432,28 @@ export async function updateAdminAppointmentStatus(
       appointmentId,
       validation.data
     );
+
+    if (
+      validation.data.status === "CONFIRMED" ||
+      validation.data.status === "CANCELLED"
+    ) {
+      const emailEvent =
+        validation.data.status === "CONFIRMED"
+          ? "CONFIRMED"
+          : "CANCELLED";
+
+      try {
+        await sendAppointmentNotification(
+          appointment.id,
+          emailEvent
+        );
+      } catch (emailError) {
+        console.error(
+          "Appointment status email failed:",
+          emailError
+        );
+      }
+    }
 
     return res.status(200).json({
       success: true,
@@ -357,7 +471,11 @@ export async function updateAdminAppointmentStatus(
         });
       }
 
-      if (error.message.startsWith("Cannot change appointment status")) {
+      if (
+        error.message.startsWith(
+          "Cannot change appointment status"
+        )
+      ) {
         return res.status(409).json({
           success: false,
           message: error.message,
@@ -372,7 +490,9 @@ export async function updateAdminAppointmentStatus(
   }
 }
 
-
+// ==========================================
+// GET STAFF APPOINTMENTS
+// ==========================================
 
 export async function getMyStaffAppointments(
   req: AuthRequest,
@@ -405,6 +525,9 @@ export async function getMyStaffAppointments(
   }
 }
 
+// ==========================================
+// UPDATE STAFF APPOINTMENT STATUS
+// ==========================================
 
 export async function updateMyStaffAppointmentStatus(
   req: AuthRequest,
@@ -418,18 +541,24 @@ export async function updateMyStaffAppointmentStatus(
       });
     }
 
-   const appointmentId = req.params.id;
+    const appointmentId = req.params.id;
 
-    if (typeof appointmentId !== "string" || !appointmentId.trim()) {
-    return res.status(400).json({
+    if (
+      typeof appointmentId !== "string" ||
+      !appointmentId.trim()
+    ) {
+      return res.status(400).json({
         success: false,
         message: "Invalid appointment ID",
-    });
+      });
     }
 
     const { status } = req.body;
 
-    if (!["COMPLETED", "NO_SHOW"].includes(status)) {
+    if (
+      status !== "COMPLETED" &&
+      status !== "NO_SHOW"
+    ) {
       return res.status(400).json({
         success: false,
         message: "Invalid appointment status",
@@ -449,7 +578,9 @@ export async function updateMyStaffAppointmentStatus(
     });
   } catch (error) {
     const message =
-      error instanceof Error ? error.message : "Something went wrong";
+      error instanceof Error
+        ? error.message
+        : "Something went wrong";
 
     if (message === "Appointment not found") {
       return res.status(404).json({
