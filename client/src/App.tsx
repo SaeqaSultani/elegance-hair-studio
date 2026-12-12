@@ -9,6 +9,7 @@ import CustomerDashboard from "./pages/customer/CustomerDashboard";
 import BookingPage from "./pages/customer/BookingPage";
 import CustomerProfile from "./pages/customer/CustomerProfile";
 import StaffDashboard from "./pages/staff/StaffDashboard";
+import StaffProfile from "./pages/staff/StaffProfile";
 
 import {
   GuestRoute,
@@ -57,6 +58,11 @@ function App() {
         <Route
           path="/staff/dashboard"
           element={<StaffDashboard />}
+        />
+
+        <Route
+          path="/staff/profile"
+          element={<StaffProfile />}
         />
       </Route>
 
