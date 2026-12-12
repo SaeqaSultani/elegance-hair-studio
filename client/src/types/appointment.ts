@@ -45,3 +45,27 @@ export type CreateAppointmentPayload = {
   startTime: string;
   customerNotes?: string;
 };
+
+export type StaffAppointment = {
+  id: string;
+  customerId: string;
+  staffId: string;
+  serviceId: string;
+  startTime: string;
+  endTime: string;
+  status: AppointmentStatus;
+  priceAtBooking: string | number;
+  customerNotes?: string | null;
+
+  customer: {
+    id: string;
+    fullName: string;
+    email: string;
+    phone: string | null;
+  };
+
+  service: {
+    name: string;
+    durationMinutes: number;
+  };
+};

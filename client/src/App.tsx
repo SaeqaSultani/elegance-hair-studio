@@ -8,6 +8,7 @@ import RoutePlaceholder from "./pages/RoutePlaceholder";
 import CustomerDashboard from "./pages/customer/CustomerDashboard";
 import BookingPage from "./pages/customer/BookingPage";
 import CustomerProfile from "./pages/customer/CustomerProfile";
+import StaffDashboard from "./pages/staff/StaffDashboard";
 
 import {
   GuestRoute,
@@ -49,16 +50,13 @@ function App() {
           element={<BookingPage />}
         />
       </Route>
+
+
       {/* Staff Routes */}
       <Route element={<ProtectedRoute allowedRoles={["STAFF"]} />}>
         <Route
           path="/staff/dashboard"
-          element={
-            <RoutePlaceholder
-              title="Staff Dashboard"
-              description="Manage your salon appointments and work schedule."
-            />
-          }
+          element={<StaffDashboard />}
         />
       </Route>
 

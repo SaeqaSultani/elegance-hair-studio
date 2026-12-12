@@ -5,6 +5,7 @@ import type {
   Appointment,
   AvailableSlot,
   CreateAppointmentPayload,
+  StaffAppointment,
 } from "../types/appointment";
 
 // Response Types
@@ -24,6 +25,19 @@ type AvailableSlotsResponse = {
   success: boolean;
   count: number;
   data: AvailableSlot[];
+};
+
+
+type StaffAppointmentsResponse = {
+  success: boolean;
+  count: number;
+  data: StaffAppointment[];
+};
+
+type StaffAppointmentActionResponse = {
+  success: boolean;
+  message: string;
+  data: StaffAppointment;
 };
 
 // Get Customer Appointments
@@ -92,6 +106,37 @@ export async function getAvailableSlots(params: {
 
   if (!response.data.success || !Array.isArray(response.data.data)) {
     throw new Error("Invalid available slots response");
+  }
+
+  return response.data.data;
+}
+
+
+// Get Staff Appointments
+export async function getMyStaffAppointments(): Promise<StaffAppointment[]> {
+  const response = await api.get<StaffAppointmentsResponse>(
+    "/appointments/staff/my-appointments"
+  );
+
+  if (!response.data.success || !Array.isArray(response.data.data)) {
+    throw new Error("Invalid staff appointments response");
+  }
+
+  return response.data.data;
+}
+
+// Update Staff Appointment Status
+export async function updateStaffAppointmentStatus(
+  appointmentId: string,
+  status: "COMPLETED" | "NO_SHOW"
+): Promise<StaffAppointment> {
+  const response = await api.patch<StaffAppointmentActionResponse>(
+    `/appointments/staff/${appointmentId}/status`,
+    { status }
+  );
+
+  if (!response.data.success || !response.data.data) {
+    throw new Error("Failed to update appointment status");
   }
 
   return response.data.data;
