@@ -7,6 +7,7 @@ import {
   register,
   refresh,
   logout,
+  getMe,
 } from "../controllers/auth.controller.js";
 
 import { authenticate } from "../middleware/auth.middleware.js";
@@ -20,12 +21,7 @@ router.post("/refresh", refresh);
 router.post("/logout", logout);
 
 // Get logged-in user's information
-router.get("/me", authenticate, (req: AuthRequest, res) => {
-  res.status(200).json({
-    success: true,
-    user: req.user,
-  });
-});
+router.get("/me", authenticate, getMe);
 
 // Admin-only test route
 router.get(

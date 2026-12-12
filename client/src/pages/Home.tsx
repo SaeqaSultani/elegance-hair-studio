@@ -100,9 +100,7 @@ function Home() {
         <ValuesSection />
         <GallerySection />
 
-        <BookingSection
-          phone={settings.data[0]?.phone}
-        />
+       <BookingSection />
       </main>
 
       <HomeFooter

@@ -1,6 +1,7 @@
 
 import type { ApiState, Stylist } from "./types";
 import { photo } from "./types";
+import { Link } from "react-router";
 import { Arrow, LoadingCards } from "./HomeShared";
 
 export function StylistsSection({
@@ -53,10 +54,17 @@ export function StylistsSection({
                 Services: {serviceNames.join(", ")}
               </p>
             )}
-
-            <a className="text-link" href="#booking">
+            <Link
+              className="text-link"
+              to="/book-appointment"
+              state={{
+                staffId: person.id,
+                staffName: fullName,
+              }}
+            >
               Book with {fullName} <Arrow />
-            </a>
+            </Link>
+
           </article>
         );
       })

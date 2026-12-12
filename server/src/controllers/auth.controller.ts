@@ -11,7 +11,10 @@ import {
   registerUser,
   refreshUserSession,
   logoutUser,
+  getCurrentUser,
 } from "../services/auth.service.js";
+
+import type { AuthRequest } from "../middleware/auth.middleware.js";
 
 const cookieOptions = {
   httpOnly: true,
@@ -158,6 +161,40 @@ export async function logout(req: Request, res: Response) {
     return res.status(500).json({
       success: false,
       message: "Logout failed",
+    });
+  }
+}
+
+export async function getMe(req: AuthRequest, res: Response) {
+  const userId = req.user?.userId;
+
+  if (!userId) {
+    return res.status(401).json({
+      success: false,
+      message: "Authentication required",
+    });
+  }
+
+  try {
+    const user = await getCurrentUser(userId);
+
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: "User not found or account is inactive",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      data: { user },
+    });
+  } catch (error) {
+    console.error("Get current user error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Could not retrieve user information",
     });
   }
 }
