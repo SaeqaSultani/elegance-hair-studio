@@ -8,12 +8,15 @@ import {
   updateStaff,
   deactivateStaff,
   assignServicesToStaff,
+  getMyStaffProfile,
+updateMyStaffProfile,
 } from "../services/staff.service.js";
 
 import {
   createStaffSchema,
   updateStaffSchema,
   assignServicesSchema,
+  updateMyStaffProfileSchema,
 } from "../validators/staff.validator.js";
 
 // GET /api/staff
@@ -231,6 +234,101 @@ export async function assignStaffServices(
     return res.status(500).json({
       success: false,
       message: "Failed to assign services",
+    });
+  }
+}
+
+
+import type { AuthRequest } from "../middleware/auth.middleware.js";
+
+// GET /api/staff/me/profile
+export async function getMyStaffProfileDetails(
+  req: AuthRequest,
+  res: Response
+) {
+  const userId = req.user?.userId;
+
+  if (!userId) {
+    return res.status(401).json({
+      success: false,
+      message: "Authentication required",
+    });
+  }
+
+  try {
+    const staff = await getMyStaffProfile(userId);
+
+    if (!staff) {
+      return res.status(404).json({
+        success: false,
+        message: "Staff profile not found or inactive",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      data: staff,
+    });
+  } catch (error) {
+    console.error("Get staff profile error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Could not retrieve staff profile",
+    });
+  }
+}
+
+// PATCH /api/staff/me/profile
+export async function updateMyStaffProfileDetails(
+  req: AuthRequest,
+  res: Response
+) {
+  const userId = req.user?.userId;
+
+  if (!userId) {
+    return res.status(401).json({
+      success: false,
+      message: "Authentication required",
+    });
+  }
+
+  const validation = updateMyStaffProfileSchema.safeParse(req.body);
+
+  if (!validation.success) {
+    return res.status(400).json({
+      success: false,
+      errors: validation.error.flatten(),
+    });
+  }
+
+  try {
+    const staff = await updateMyStaffProfile(
+      userId,
+      validation.data
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Staff profile updated successfully",
+      data: staff,
+    });
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Profile update failed";
+
+    if (message === "Staff profile not found or inactive") {
+      return res.status(404).json({
+        success: false,
+        message,
+      });
+    }
+
+    console.error("Update staff profile error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Could not update staff profile",
     });
   }
 }

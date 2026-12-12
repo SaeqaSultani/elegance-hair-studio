@@ -299,3 +299,114 @@ export async function assignServicesToStaff(
     });
   });
 }
+
+
+// Get logged-in staff member's own profile
+export async function getMyStaffProfile(userId: string) {
+  return prisma.staffProfile.findFirst({
+    where: {
+      userId,
+      isActive: true,
+      user: {
+        isActive: true,
+        role: "STAFF",
+      },
+    },
+    include: {
+      user: {
+        select: {
+          id: true,
+          fullName: true,
+          email: true,
+          phone: true,
+          role: true,
+          isActive: true,
+        },
+      },
+      staffServices: {
+        where: {
+          service: {
+            isActive: true,
+          },
+        },
+        include: {
+          service: true,
+        },
+      },
+    },
+  });
+}
+
+// Update logged-in staff member's own profile
+export async function updateMyStaffProfile(
+  userId: string,
+  data: {
+    fullName?: string;
+    phone?: string | null;
+    bio?: string | null;
+  }
+) {
+  return prisma.$transaction(async (tx) => {
+    const staff = await tx.staffProfile.findFirst({
+      where: {
+        userId,
+        isActive: true,
+        user: {
+          isActive: true,
+          role: "STAFF",
+        },
+      },
+    });
+
+    if (!staff) {
+      throw new Error("Staff profile not found or inactive");
+    }
+
+    await tx.user.update({
+      where: { id: userId },
+      data: {
+        ...(data.fullName !== undefined && {
+          fullName: data.fullName,
+        }),
+        ...(data.phone !== undefined && {
+          phone: data.phone,
+        }),
+      },
+    });
+
+    await tx.staffProfile.update({
+      where: { id: staff.id },
+      data: {
+        ...(data.bio !== undefined && {
+          bio: data.bio,
+        }),
+      },
+    });
+
+    return tx.staffProfile.findUnique({
+      where: { id: staff.id },
+      include: {
+        user: {
+          select: {
+            id: true,
+            fullName: true,
+            email: true,
+            phone: true,
+            role: true,
+            isActive: true,
+          },
+        },
+        staffServices: {
+          where: {
+            service: {
+              isActive: true,
+            },
+          },
+          include: {
+            service: true,
+          },
+        },
+      },
+    });
+  });
+}

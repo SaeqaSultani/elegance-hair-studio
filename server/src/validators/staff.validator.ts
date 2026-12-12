@@ -31,3 +31,13 @@ export const assignServicesSchema = z.object({
 export type CreateStaffInput = z.infer<typeof createStaffSchema>;
 export type UpdateStaffInput = z.infer<typeof updateStaffSchema>;
 export type AssignServicesInput = z.infer<typeof assignServicesSchema>;
+
+export const updateMyStaffProfileSchema = z.object({
+  fullName: z.string().min(2).optional(),
+  phone: z.string().nullable().optional(),
+  bio: z.string().max(500).nullable().optional(),
+});
+
+export type UpdateMyStaffProfileInput = z.infer<
+  typeof updateMyStaffProfileSchema
+>;

@@ -7,12 +7,29 @@ import {
   updateExistingStaff,
   deactivateExistingStaff,
   assignStaffServices,
+  getMyStaffProfileDetails,
+updateMyStaffProfileDetails,
 } from "../controllers/staff.controller.js";
 
 import { authenticate } from "../middleware/auth.middleware.js";
 import { authorize } from "../middleware/role.middleware.js";
 
 const router = Router();
+
+// Staff's own profile routes
+router.get(
+  "/me/profile",
+  authenticate,
+  authorize("STAFF"),
+  getMyStaffProfileDetails
+);
+
+router.patch(
+  "/me/profile",
+  authenticate,
+  authorize("STAFF"),
+  updateMyStaffProfileDetails
+);
 
 // Public routes
 router.get("/", getStaffList);
