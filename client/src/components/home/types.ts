@@ -1,5 +1,17 @@
 export type ApiState<T> = { data: T[]; loading: boolean; error: boolean }
-export type Service = { id?: string | number; name?: string; title?: string; description?: string; image?: string; imageUrl?: string; price?: string | number; duration?: string }
+export type Service = {
+  id?: string;
+  name?: string;
+  title?: string;
+  description?: string;
+  image?: string | null;
+  imageUrl?: string | null;
+  price?: string | number;
+  duration?: string;
+  durationMinutes?: number;
+  isActive?: boolean;
+};
+
 export type Stylist = {
   id: string;
   bio?: string | null;
@@ -21,7 +33,8 @@ export type Stylist = {
       durationMinutes?: number;
     };
   }[];
-};export type Settings = {
+};
+export type Settings = {
   salonName?: string;
   name?: string;
   email?: string;
@@ -29,7 +42,9 @@ export type Stylist = {
   address?: string;
   instagram?: string;
   facebook?: string;
-};export type NavLink = { label: string; href: string }
+  currency?: string;
+};
+export type NavLink = { label: string; href: string }
 
 export const navLinks: NavLink[] = [
   { label: 'Home', href: '#home' },

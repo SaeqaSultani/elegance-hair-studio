@@ -5,6 +5,8 @@ import Home from "./pages/Home";
 import Login from "./pages/auth/Login";
 import Register from "./pages/auth/Register";
 import RoutePlaceholder from "./pages/RoutePlaceholder";
+import CustomerDashboard from "./pages/customer/CustomerDashboard";
+import BookingPage from "./pages/customer/BookingPage";
 
 import {
   GuestRoute,
@@ -33,15 +35,14 @@ function App() {
       <Route element={<ProtectedRoute allowedRoles={["CUSTOMER"]} />}>
         <Route
           path="/customer/dashboard"
-          element={
-            <RoutePlaceholder
-              title="My Account"
-              description="Welcome to your personal Elegance account."
-            />
-          }
+          element={<CustomerDashboard />}
+        />
+
+        <Route
+          path="/book-appointment"
+          element={<BookingPage />}
         />
       </Route>
-
       {/* Staff Routes */}
       <Route element={<ProtectedRoute allowedRoles={["STAFF"]} />}>
         <Route
