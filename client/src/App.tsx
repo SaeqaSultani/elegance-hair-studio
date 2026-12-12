@@ -7,6 +7,7 @@ import Register from "./pages/auth/Register";
 import RoutePlaceholder from "./pages/RoutePlaceholder";
 import CustomerDashboard from "./pages/customer/CustomerDashboard";
 import BookingPage from "./pages/customer/BookingPage";
+import CustomerProfile from "./pages/customer/CustomerProfile";
 
 import {
   GuestRoute,
@@ -36,6 +37,11 @@ function App() {
         <Route
           path="/customer/dashboard"
           element={<CustomerDashboard />}
+        />
+
+        <Route
+          path="/customer/profile"
+          element={<CustomerProfile />}
         />
 
         <Route

@@ -8,6 +8,8 @@ import {
   refresh,
   logout,
   getMe,
+  updateMe,
+  changePassword
 } from "../controllers/auth.controller.js";
 
 import { authenticate } from "../middleware/auth.middleware.js";
@@ -22,6 +24,14 @@ router.post("/logout", logout);
 
 // Get logged-in user's information
 router.get("/me", authenticate, getMe);
+
+router.patch("/me", authenticate, updateMe);
+
+router.patch(
+  "/change-password",
+  authenticate,
+  changePassword
+);
 
 // Admin-only test route
 router.get(

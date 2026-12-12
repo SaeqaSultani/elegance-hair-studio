@@ -2,6 +2,7 @@
 import { useMemo } from "react";
 import { Link, useNavigate } from "react-router";
 import { AppointmentActions } from "../../components/customer/AppointmentActions";
+import CustomerSidebar from "../../components/customer/CustomerSidebar";
 
 import {
   CalendarDays,
@@ -9,9 +10,7 @@ import {
   Scissors,
   UserRound,
   ArrowRight,
-  Plus,
   LogOut,
-  LayoutDashboard,
   CalendarCheck,
 } from "lucide-react";
 
@@ -249,47 +248,7 @@ function CustomerDashboard() {
       <div className="mx-auto grid max-w-7xl gap-8 px-6 py-10 lg:grid-cols-[230px_1fr]">
 
         {/* Sidebar */}
-        <aside className="h-fit border border-black/10 bg-white p-5">
-          <p className="mb-5 text-[10px] uppercase tracking-[0.25em] text-[#927342]">
-            Customer Menu
-          </p>
-
-          <nav className="flex flex-col gap-2">
-            <a
-              href="#overview"
-              className="flex items-center gap-3 bg-[#171717] px-4 py-3 text-sm text-white"
-            >
-              <LayoutDashboard size={17} />
-              Overview
-            </a>
-
-            <a
-              href="#appointments"
-              className="flex items-center gap-3 px-4 py-3 text-sm text-gray-600 hover:bg-[#F7F3ED]"
-            >
-              <CalendarDays size={17} />
-              My Appointments
-            </a>
-
-            <Link
-              to="/book-appointment"
-              className="flex items-center gap-3 px-4 py-3 text-sm text-gray-600 hover:bg-[#F7F3ED]"
-            >
-              <Plus size={17} />
-              Book Appointment
-            </Link>
-          </nav>
-
-          <div className="mt-8 border-t border-black/10 pt-5">
-            <p className="text-xs font-semibold">
-              {user?.fullName}
-            </p>
-
-            <p className="mt-1 break-all text-[11px] text-gray-500">
-              {user?.email}
-            </p>
-          </div>
-        </aside>
+        <CustomerSidebar activeItem="overview" />
 
         {/* Main Content */}
         <main className="min-w-0" id="overview">

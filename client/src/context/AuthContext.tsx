@@ -16,7 +16,10 @@ import {
   logout as logoutRequest,
   refreshSession,
   getCurrentUser,
+  updateProfile as updateProfileRequest,
+  changePassword as changePasswordRequest,
 } from "../api/auth.api";
+
 
 import { setAccessToken } from "../api/axios";
 
@@ -24,6 +27,8 @@ import type {
   AuthUser,
   LoginPayload,
   RegisterPayload,
+  UpdateProfilePayload,
+  ChangePasswordPayload,
 } from "../types/auth";
 
 type AuthStatus =
@@ -40,6 +45,9 @@ type AuthContextType = {
   login: (data: LoginPayload) => Promise<void>;
   register: (data: RegisterPayload) => Promise<void>;
   logout: () => Promise<void>;
+
+  updateProfile: (data: UpdateProfilePayload) => Promise<void>;
+  changePassword: (data: ChangePasswordPayload) => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(
@@ -132,6 +140,23 @@ export function AuthProvider({
     });
   }, []);
 
+  // Update Profile
+  const updateProfile = useCallback(
+    async (data: UpdateProfilePayload) => {
+      const updatedUser = await updateProfileRequest(data);
+      setUser(updatedUser);
+    },
+    []
+  );
+
+  // Change Password
+  const changePassword = useCallback(
+    async (data: ChangePasswordPayload) => {
+      await changePasswordRequest(data);
+    },
+    []
+  );
+
   // Logout
   const logout = useCallback(async () => {
     try {
@@ -154,8 +179,18 @@ export function AuthProvider({
       login,
       register,
       logout,
+      updateProfile,
+      changePassword,
     }),
-    [user, status, login, register, logout]
+    [
+      user,
+      status,
+      login,
+      register,
+      logout,
+      updateProfile,
+      changePassword,
+    ]
   );
 
   return (

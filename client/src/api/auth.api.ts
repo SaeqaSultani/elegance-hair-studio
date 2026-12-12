@@ -7,6 +7,8 @@ import type {
   AuthUser,
   LoginPayload,
   RegisterPayload,
+  UpdateProfilePayload,
+  ChangePasswordPayload,
 } from "../types/auth";
 
 export async function register(
@@ -57,4 +59,25 @@ export async function getCurrentUser(): Promise<AuthUser> {
 
 export async function logout(): Promise<void> {
   await api.post("/auth/logout");
+}
+
+
+
+export async function updateProfile(
+  payload: UpdateProfilePayload
+): Promise<AuthUser> {
+  const response = await api.patch<
+    ApiResponse<{ user: AuthUser }>
+  >("/auth/me", payload);
+
+  return response.data.data.user;
+}
+
+export async function changePassword(
+  payload: ChangePasswordPayload
+): Promise<void> {
+  await api.patch(
+    "/auth/change-password",
+    payload
+  );
 }

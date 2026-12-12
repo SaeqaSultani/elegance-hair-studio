@@ -8,6 +8,8 @@ import { generateAccessToken } from "../utils/jwt.js";
 import type {
   RegisterInput,
   LoginInput,
+  UpdateProfileInput,
+    ChangePasswordInput,
 } from "../validators/auth.validator.js";
 
 const REFRESH_TOKEN_DAYS = 7;
@@ -207,5 +209,95 @@ export async function getCurrentUser(userId: string) {
     email: user.email,
     phone: user.phone,
     role: user.role,
+  };
+}
+
+
+export async function updateCurrentUser(
+  userId: string,
+  data: UpdateProfileInput
+) {
+  const user = await prisma.user.update({
+    where: {
+      id: userId,
+    },
+    data: {
+      ...(data.fullName !== undefined && {
+        fullName: data.fullName,
+      }),
+      ...(data.phone !== undefined && {
+        phone: data.phone || null,
+      }),
+    },
+    select: {
+      id: true,
+      fullName: true,
+      email: true,
+      phone: true,
+      role: true,
+    },
+  });
+
+  return user;
+}
+
+
+
+export async function changeUserPassword(
+  userId: string,
+  data: ChangePasswordInput
+) {
+  const user = await prisma.user.findUnique({
+    where: {
+      id: userId,
+    },
+    select: {
+      id: true,
+      passwordHash: true,
+      isActive: true,
+    },
+  });
+
+  if (!user || !user.isActive) {
+    throw new Error("User not found or account is inactive");
+  }
+
+  const passwordMatches = await bcrypt.compare(
+    data.currentPassword,
+    user.passwordHash
+  );
+
+  if (!passwordMatches) {
+    throw new Error("Current password is incorrect");
+  }
+
+  const newPasswordHash = await bcrypt.hash(
+    data.newPassword,
+    12
+  );
+
+  await prisma.$transaction([
+    prisma.user.update({
+      where: {
+        id: userId,
+      },
+      data: {
+        passwordHash: newPasswordHash,
+      },
+    }),
+
+    prisma.refreshToken.updateMany({
+      where: {
+        userId,
+        revokedAt: null,
+      },
+      data: {
+        revokedAt: new Date(),
+      },
+    }),
+  ]);
+
+  return {
+    message: "Password changed successfully",
   };
 }

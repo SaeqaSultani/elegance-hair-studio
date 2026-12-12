@@ -4,6 +4,8 @@ import type { Request, Response } from "express";
 import {
   loginSchema,
   registerSchema,
+  updateProfileSchema,
+  changePasswordSchema
 } from "../validators/auth.validator.js";
 
 import {
@@ -12,7 +14,10 @@ import {
   refreshUserSession,
   logoutUser,
   getCurrentUser,
+  updateCurrentUser,
+  changeUserPassword
 } from "../services/auth.service.js";
+
 
 import type { AuthRequest } from "../middleware/auth.middleware.js";
 
@@ -195,6 +200,106 @@ export async function getMe(req: AuthRequest, res: Response) {
     return res.status(500).json({
       success: false,
       message: "Could not retrieve user information",
+    });
+  }
+}
+
+
+export async function updateMe(req: AuthRequest, res: Response) {
+  const userId = req.user?.userId;
+
+  if (!userId) {
+    return res.status(401).json({
+      success: false,
+      message: "Authentication required",
+    });
+  }
+
+  const validation = updateProfileSchema.safeParse(req.body);
+
+  if (!validation.success) {
+    return res.status(400).json({
+      success: false,
+      errors: validation.error.flatten(),
+    });
+  }
+
+  try {
+    const user = await updateCurrentUser(
+      userId,
+      validation.data
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Profile updated successfully",
+      data: { user },
+    });
+  } catch (error) {
+    console.error("Update profile error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Could not update profile",
+    });
+  }
+}
+
+
+export async function changePassword(
+  req: AuthRequest,
+  res: Response
+) {
+  const userId = req.user?.userId;
+
+  if (!userId) {
+    return res.status(401).json({
+      success: false,
+      message: "Authentication required",
+    });
+  }
+
+  const validation = changePasswordSchema.safeParse(req.body);
+
+  if (!validation.success) {
+    return res.status(400).json({
+      success: false,
+      errors: validation.error.flatten(),
+    });
+  }
+
+  try {
+    await changeUserPassword(userId, validation.data);
+
+    res.clearCookie("refreshToken", cookieOptions);
+
+    return res.status(200).json({
+      success: true,
+      message: "Password changed successfully. Please log in again.",
+    });
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Password change failed";
+
+    if (message === "Current password is incorrect") {
+      return res.status(400).json({
+        success: false,
+        message,
+      });
+    }
+
+    if (message === "User not found or account is inactive") {
+      return res.status(401).json({
+        success: false,
+        message,
+      });
+    }
+
+    console.error("Change password error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Could not change password",
     });
   }
 }

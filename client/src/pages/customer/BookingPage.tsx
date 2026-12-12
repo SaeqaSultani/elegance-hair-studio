@@ -1,6 +1,6 @@
 
 import { useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link } from "react-router";
 import axios from "axios";
 
 import {
@@ -106,7 +106,6 @@ function getErrorMessage(error: unknown) {
 
 // Main Booking Page
 function BookingPage() {
-  const navigate = useNavigate();
 
   const { user } = useAuth();
 
