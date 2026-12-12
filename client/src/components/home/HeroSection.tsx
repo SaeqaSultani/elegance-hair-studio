@@ -1,0 +1,15 @@
+import heroImage from '../../assets/hero-elegance.jpg'
+import { Arrow } from './HomeShared'
+
+export function HeroSection() {
+  return <section className="hero" id="home">
+    <img className="hero-image" src={heroImage} alt="A model with glossy, styled hair in a warm luxury salon" fetchPriority="high" decoding="async" /><div className="hero-shade" />
+    <div className="hero-content page-wrap"><p className="eyebrow"><span /> Discover the art of luxury hair</p>
+      <h1>Beauty begins<br />with <em>Elegance.</em></h1><div className="ornament"><span /><b>✧</b><span /></div>
+      <p className="hero-lead">Discover your beauty. Experience the art of exceptional hair care, personalized just for you.</p>
+      <div className="hero-actions"><a className="button button-gold" href="#booking">Book your appointment <Arrow /></a><a className="button button-ghost" href="#services">Explore our services <Arrow /></a></div>
+    </div>
+    <div className="hero-caption"><span>01 / 04</span><span>THE ELEGANCE EXPERIENCE</span></div>
+    <a className="scroll-cue" href="#intro" aria-label="Scroll to discover"><span />Scroll to discover</a>
+  </section>
+}
