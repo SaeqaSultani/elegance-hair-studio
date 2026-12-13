@@ -3,6 +3,7 @@ import type { Request, Response } from "express";
 
 import {
   getAllStaff,
+  getAllAdminStaff,
   getStaffById,
   createStaff,
   updateStaff,
@@ -32,6 +33,29 @@ export async function getStaffList(
       data: staff,
     });
   } catch {
+    return res.status(500).json({
+      success: false,
+      message: "Failed to retrieve staff",
+    });
+  }
+}
+
+// GET /api/staff/admin
+export async function getAdminStaffList(
+  _req: Request,
+  res: Response
+) {
+  try {
+    const staff = await getAllAdminStaff();
+
+    return res.status(200).json({
+      success: true,
+      count: staff.length,
+      data: staff,
+    });
+  } catch (error) {
+    console.error("Get Admin Staff Error:", error);
+
     return res.status(500).json({
       success: false,
       message: "Failed to retrieve staff",

@@ -2,10 +2,12 @@
 import type { Request, Response } from "express";
 import {
     getAllServices,
+    getAllAdminServices,
     getServiceById,
     createService,
     updateService,
     deactivateService,
+    activateService,
 } from "../services/service.service.js";
 
 import {
@@ -22,6 +24,25 @@ export async function getServices(_req: Request, res: Response) {
             data: services,
         });
     } catch {
+        return res.status(500).json({
+            success: false,
+            message: "Failed to retrieve services",
+        });
+    }
+}
+
+export async function getAdminServices(_req: Request, res: Response) {
+    try {
+        const services = await getAllAdminServices();
+
+        return res.status(200).json({
+            success: true,
+            count: services.length,
+            data: services,
+        });
+    } catch (error) {
+        console.error("Get Admin Services Error:", error);
+
         return res.status(500).json({
             success: false,
             message: "Failed to retrieve services",
@@ -159,6 +180,36 @@ export async function deactivateExistingService(
         return res.status(500).json({
             success: false,
             message: "Failed to deactivate service",
+        });
+    }
+}
+
+export async function activateExistingService(
+    req: Request,
+    res: Response
+) {
+    try {
+        const serviceId = req.params.id;
+
+        if (typeof serviceId !== "string") {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid service ID",
+            });
+        }
+
+        const service = await activateService(serviceId);
+        return res.status(200).json({
+            success: true,
+            message: "Service activated successfully",
+            data: service,
+        });
+    } catch (error) {
+        console.error("Activate Service Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to activate service",
         });
     }
 }

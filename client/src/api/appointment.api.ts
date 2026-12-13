@@ -3,6 +3,8 @@ import api from "./axios";
 
 import type {
   Appointment,
+  AdminAppointment,
+  AdminAppointmentStatus,
   AvailableSlot,
   CreateAppointmentPayload,
   StaffAppointment,
@@ -38,6 +40,17 @@ type StaffAppointmentActionResponse = {
   success: boolean;
   message: string;
   data: StaffAppointment;
+};
+
+type AdminAppointmentsResponse = {
+  success: boolean;
+  count: number;
+  data: AdminAppointment[];
+};
+
+type AdminAppointmentActionResponse = {
+  success: boolean;
+  message: string;
 };
 
 // Get Customer Appointments
@@ -140,4 +153,30 @@ export async function updateStaffAppointmentStatus(
   }
 
   return response.data.data;
+}
+
+export async function getAdminAppointments(): Promise<AdminAppointment[]> {
+  const response = await api.get<AdminAppointmentsResponse>(
+    "/appointments/admin"
+  );
+
+  if (!response.data.success || !Array.isArray(response.data.data)) {
+    throw new Error("Invalid admin appointments response");
+  }
+
+  return response.data.data;
+}
+
+export async function updateAdminAppointmentStatus(
+  appointmentId: string,
+  status: AdminAppointmentStatus
+): Promise<void> {
+  const response = await api.patch<AdminAppointmentActionResponse>(
+    `/appointments/admin/${appointmentId}/status`,
+    { status }
+  );
+
+  if (!response.data.success) {
+    throw new Error("Failed to update appointment status");
+  }
 }

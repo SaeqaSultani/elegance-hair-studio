@@ -16,6 +16,14 @@ export async function getAllServices() {
   });
 }
 
+export async function getAllAdminServices() {
+  return prisma.service.findMany({
+    orderBy: {
+      createdAt: "desc",
+    },
+  });
+}
+
 export async function getServiceById(id: string) {
   return prisma.service.findUnique({
     where: { id },

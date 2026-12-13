@@ -2,6 +2,11 @@
 import api from "./axios";
 import { unwrapApiData } from "./api-response";
 import type { Stylist } from "../components/home/types";
+import type {
+  CreateAdminStaffPayload,
+  ManagedStaff,
+  UpdateAdminStaffPayload,
+} from "../types/staff";
 
 export async function getStaff(): Promise<Stylist[]> {
   const response = await api.get<unknown>("/staff");
@@ -13,6 +18,87 @@ export async function getStaff(): Promise<Stylist[]> {
   }
 
   return data as Stylist[];
+}
+
+type AdminStaffResponse = {
+  success: boolean;
+  count: number;
+  data: ManagedStaff[];
+};
+
+type AdminStaffActionResponse = {
+  success: boolean;
+  message: string;
+};
+
+export async function getAdminStaff(): Promise<ManagedStaff[]> {
+  const response = await api.get<AdminStaffResponse>("/staff/admin");
+
+  if (!response.data.success || !Array.isArray(response.data.data)) {
+    throw new Error("Invalid admin staff response");
+  }
+
+  return response.data.data;
+}
+
+export async function createAdminStaff(
+  payload: CreateAdminStaffPayload
+): Promise<void> {
+  const response = await api.post<AdminStaffActionResponse>(
+    "/staff",
+    payload
+  );
+
+  if (!response.data.success) {
+    throw new Error("Failed to create staff member");
+  }
+}
+
+export async function updateAdminStaff(
+  staffId: string,
+  payload: UpdateAdminStaffPayload
+): Promise<void> {
+  const response = await api.put<AdminStaffActionResponse>(
+    `/staff/${staffId}`,
+    payload
+  );
+
+  if (!response.data.success) {
+    throw new Error("Failed to update staff member");
+  }
+}
+
+export async function setAdminStaffActive(
+  staffId: string,
+  isActive: boolean
+): Promise<void> {
+  const response = isActive
+    ? await api.put<AdminStaffActionResponse>(`/staff/${staffId}`, {
+        isActive: true,
+      })
+    : await api.patch<AdminStaffActionResponse>(
+        `/staff/${staffId}/deactivate`
+      );
+
+  if (!response.data.success) {
+    throw new Error(
+      `Failed to ${isActive ? "activate" : "deactivate"} staff member`
+    );
+  }
+}
+
+export async function assignAdminStaffServices(
+  staffId: string,
+  serviceIds: string[]
+): Promise<void> {
+  const response = await api.put<AdminStaffActionResponse>(
+    `/staff/${staffId}/services`,
+    { serviceIds }
+  );
+
+  if (!response.data.success) {
+    throw new Error("Failed to assign services to staff member");
+  }
 }
 
 

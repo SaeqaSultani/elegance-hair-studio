@@ -274,7 +274,7 @@ function CustomerDashboard() {
 
             <Link
               to="/book-appointment"
-              className="flex items-center gap-3 bg-[#C6A15B] px-6 py-4 text-xs font-semibold uppercase tracking-wider text-[#171717] hover:bg-[#171717] hover:text-white transition"
+              className="flex items-center gap-3 bg-[#C6A15B] px-6 py-4 text-xs font-semibold uppercase tracking-wider !text-[#171717] hover:bg-[#171717] hover:!text-white transition-colors duration-300"
             >
               New Appointment <ArrowRight size={17} />
             </Link>

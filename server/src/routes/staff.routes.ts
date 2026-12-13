@@ -2,6 +2,7 @@ import { Router } from "express";
 
 import {
   getStaffList,
+  getAdminStaffList,
   getStaffDetails,
   createNewStaff,
   updateExistingStaff,
@@ -33,6 +34,15 @@ router.patch(
 
 // Public routes
 router.get("/", getStaffList);
+
+// Admin: Include inactive staff profiles
+router.get(
+  "/admin",
+  authenticate,
+  authorize("ADMIN"),
+  getAdminStaffList
+);
+
 router.get("/:id", getStaffDetails);
 
 // Admin routes

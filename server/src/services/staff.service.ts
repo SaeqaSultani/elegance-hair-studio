@@ -43,6 +43,41 @@ export async function getAllStaff() {
   });
 }
 
+export async function getAllAdminStaff() {
+  return prisma.staffProfile.findMany({
+    where: {
+      user: {
+        role: "STAFF",
+      },
+    },
+    include: {
+      user: {
+        select: {
+          id: true,
+          fullName: true,
+          email: true,
+          phone: true,
+          isActive: true,
+        },
+      },
+      staffServices: {
+        include: {
+          service: {
+            select: {
+              id: true,
+              name: true,
+              isActive: true,
+            },
+          },
+        },
+      },
+    },
+    orderBy: {
+      createdAt: "desc",
+    },
+  });
+}
+
 // Get one active staff member by ID
 export async function getStaffById(id: string) {
   return prisma.staffProfile.findFirst({

@@ -37,12 +37,14 @@ export type Stylist = {
 export type Settings = {
   salonName?: string;
   name?: string;
-  email?: string;
-  phone?: string;
-  address?: string;
+  email?: string | null;
+  phone?: string | null;
+  address?: string | null;
+  timezone?: string;
+  currency?: string;
+  cancellationPolicy?: string | null;
   instagram?: string;
   facebook?: string;
-  currency?: string;
 };
 export type NavLink = { label: string; href: string }
 

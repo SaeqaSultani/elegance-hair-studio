@@ -1,5 +1,5 @@
 
-import { Routes, Route } from "react-router";
+import { Routes, Route} from "react-router";
 
 import Home from "./pages/Home";
 import Login from "./pages/auth/Login";
@@ -10,6 +10,13 @@ import BookingPage from "./pages/customer/BookingPage";
 import CustomerProfile from "./pages/customer/CustomerProfile";
 import StaffDashboard from "./pages/staff/StaffDashboard";
 import StaffProfile from "./pages/staff/StaffProfile";
+import AdminDashboard from "./pages/admin/AdminDashboard";
+import AdminAppointmentsPage from "./pages/admin/AdminAppointmentsPage";
+import AdminServicesPage from "./pages/admin/AdminServicesPage";
+import AdminStaffPage from "./pages/admin/AdminStaffPage";
+import AdminCustomersPage from "./pages/admin/AdminCustomersPage";
+import AdminSettingsPage from "./pages/admin/AdminSettingsPage";
+import AdminLayout from "./components/admin/AdminLayout";
 
 import {
   GuestRoute,
@@ -17,6 +24,7 @@ import {
 } from "./routes/ProtectedRoute";
 
 import RoleRedirect from "./routes/RoleRedirect";
+
 
 function App() {
   return (
@@ -68,15 +76,29 @@ function App() {
 
       {/* Admin Routes */}
       <Route element={<ProtectedRoute allowedRoles={["ADMIN"]} />}>
-        <Route
-          path="/admin/dashboard"
-          element={
-            <RoutePlaceholder
-              title="Admin Dashboard"
-              description="Manage your Elegance Hair Studio."
-            />
-          }
-        />
+        <Route element={<AdminLayout />}>
+          <Route path="/admin/dashboard" element={<AdminDashboard />} />
+          <Route
+            path="/admin/appointments"
+            element={<AdminAppointmentsPage />}
+          />
+          <Route
+            path="/admin/services"
+            element={<AdminServicesPage />}
+          />
+          <Route
+            path="/admin/staff"
+            element={<AdminStaffPage />}
+          />
+          <Route
+            path="/admin/customers"
+            element={<AdminCustomersPage />}
+          />
+          <Route
+            path="/admin/settings"
+            element={<AdminSettingsPage />}
+          />
+        </Route>
       </Route>
 
       {/* Unauthorized */}

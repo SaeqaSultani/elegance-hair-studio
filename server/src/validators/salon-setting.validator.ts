@@ -1,6 +1,15 @@
 
 import { z } from "zod";
 
+function isValidTimeZone(timeZone: string) {
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export const updateSalonSettingSchema = z.object({
   salonName: z.string().trim().min(2).max(100).optional(),
 
@@ -10,9 +19,21 @@ export const updateSalonSettingSchema = z.object({
 
   address: z.string().trim().max(300).nullable().optional(),
 
-  timezone: z.string().trim().min(1).max(100).optional(),
+  timezone: z
+    .string()
+    .trim()
+    .min(1)
+    .max(100)
+    .refine(isValidTimeZone, "Invalid timezone")
+    .optional(),
 
-  currency: z.string().trim().length(3).toUpperCase().optional(),
+  currency: z
+    .string()
+    .trim()
+    .length(3)
+    .toUpperCase()
+    .regex(/^[A-Z]{3}$/, "Currency must be a 3-letter code")
+    .optional(),
 
   cancellationPolicy: z.string().trim().max(2000).nullable().optional(),
 }).refine(

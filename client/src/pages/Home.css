@@ -1681,3 +1681,37 @@ h2 em {
   font-size: 10px;
   line-height: 1.8;
 }
+
+.service-meta {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin: 20px 0;
+}
+
+.service-price {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #C6A15B;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+.service-price svg {
+  color: #C6A15B;
+}
+
+.service-duration {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #A6A09A;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.service-duration svg {
+  color: #A6A09A;
+}

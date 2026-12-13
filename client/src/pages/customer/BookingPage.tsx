@@ -286,7 +286,7 @@ function BookingPage() {
 
           <Link
             to="/customer/dashboard"
-            className="mt-8 flex items-center justify-center gap-3 bg-[#171717] px-7 py-4 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-[#C6A15B] hover:text-[#171717]"
+            className="mt-8 flex items-center justify-center gap-3 bg-[#171717] px-7 py-4 text-xs font-semibold uppercase tracking-wider !text-white transition hover:bg-[#C6A15B] hover:text-[#171717]"
           >
             View My Appointments
             <ArrowRight size={16} />
