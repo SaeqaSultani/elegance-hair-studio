@@ -3,13 +3,14 @@ import { Link } from "react-router";
 import {
     LayoutDashboard,
     CalendarDays,
+    Clock3,
     UserRound,
 } from "lucide-react";
 
 import { useAuth } from "../../context/AuthContext";
 
 type StaffSidebarProps = {
-  activeItem: "overview" | "appointments" | "profile";
+  activeItem: "overview" | "appointments" | "working-hours" | "profile";
 };
 
 function StaffSidebar({ activeItem }: StaffSidebarProps) {
@@ -49,6 +50,15 @@ function StaffSidebar({ activeItem }: StaffSidebarProps) {
                     My Appointments
                 </Link>
 
+
+                <Link
+                    to="/staff/working-hours"
+                    className={`${baseClass} ${activeItem === "working-hours" ? activeClass : inactiveClass
+                        }`}
+                >
+                    <Clock3 size={17} />
+                    My Working Hours
+                </Link>
 
                 <Link
                     to="/staff/profile"

@@ -10,12 +10,15 @@ import BookingPage from "./pages/customer/BookingPage";
 import CustomerProfile from "./pages/customer/CustomerProfile";
 import StaffDashboard from "./pages/staff/StaffDashboard";
 import StaffProfile from "./pages/staff/StaffProfile";
+import StaffWorkingHoursPage from "./pages/staff/StaffWorkingHoursPage";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminAppointmentsPage from "./pages/admin/AdminAppointmentsPage";
 import AdminServicesPage from "./pages/admin/AdminServicesPage";
 import AdminStaffPage from "./pages/admin/AdminStaffPage";
 import AdminCustomersPage from "./pages/admin/AdminCustomersPage";
 import AdminSettingsPage from "./pages/admin/AdminSettingsPage";
+import AdminWorkingHoursPage from "./pages/admin/AdminWorkingHoursPage";
+import AdminTimeOffPage from "./pages/admin/AdminTimeOffPage";
 import AdminLayout from "./components/admin/AdminLayout";
 
 import {
@@ -72,6 +75,11 @@ function App() {
           path="/staff/profile"
           element={<StaffProfile />}
         />
+
+        <Route
+          path="/staff/working-hours"
+          element={<StaffWorkingHoursPage />}
+        />
       </Route>
 
       {/* Admin Routes */}
@@ -89,6 +97,14 @@ function App() {
           <Route
             path="/admin/staff"
             element={<AdminStaffPage />}
+          />
+          <Route
+            path="/admin/working-hours"
+            element={<AdminWorkingHoursPage />}
+          />
+          <Route
+            path="/admin/time-off"
+            element={<AdminTimeOffPage />}
           />
           <Route
             path="/admin/customers"

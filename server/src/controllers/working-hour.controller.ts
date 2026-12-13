@@ -6,6 +6,8 @@ import {
   saveWorkingHour,
   deleteWorkingHour,
 } from "../services/working-hour.service.js";
+import { getMyStaffProfile } from "../services/staff.service.js";
+import type { AuthRequest } from "../middleware/auth.middleware.js";
 
 import {
   createWorkingHourSchema,
@@ -15,7 +17,7 @@ import {
 
 // Get all working hours for a staff member
 export async function getWorkingHours(
-  req: Request,
+  req: AuthRequest,
   res: Response
 ) {
   try {
@@ -28,9 +30,18 @@ export async function getWorkingHours(
       });
     }
 
-    const workingHours = await getStaffWorkingHours(
-      validation.data.staffId
-    );
+    if (req.user?.role === "STAFF") {
+      const staffProfile = await getMyStaffProfile(req.user.userId);
+
+      if (!staffProfile || staffProfile.id !== validation.data.staffId) {
+        return res.status(403).json({
+          success: false,
+          message: "You can only view your own working hours",
+        });
+      }
+    }
+
+    const workingHours = await getStaffWorkingHours(validation.data.staffId);
 
     return res.status(200).json({
       success: true,

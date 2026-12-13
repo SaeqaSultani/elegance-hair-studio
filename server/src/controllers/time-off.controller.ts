@@ -6,6 +6,8 @@ import {
   createTimeOff,
   deleteTimeOff,
 } from "../services/time-off.service.js";
+import { getMyStaffProfile } from "../services/staff.service.js";
+import type { AuthRequest } from "../middleware/auth.middleware.js";
 
 import {
   createTimeOffSchema,
@@ -14,7 +16,7 @@ import {
 } from "../validators/time-off.validator.js";
 
 // Get all time off records for a staff member
-export async function getTimeOffs(req: Request, res: Response) {
+export async function getTimeOffs(req: AuthRequest, res: Response) {
   try {
     const validation = staffIdSchema.safeParse(req.params);
 
@@ -25,9 +27,18 @@ export async function getTimeOffs(req: Request, res: Response) {
       });
     }
 
-    const timeOffs = await getStaffTimeOffs(
-      validation.data.staffId
-    );
+    if (req.user?.role === "STAFF") {
+      const staffProfile = await getMyStaffProfile(req.user.userId);
+
+      if (!staffProfile || staffProfile.id !== validation.data.staffId) {
+        return res.status(403).json({
+          success: false,
+          message: "You can only view your own time off records",
+        });
+      }
+    }
+
+    const timeOffs = await getStaffTimeOffs(validation.data.staffId);
 
     return res.status(200).json({
       success: true,

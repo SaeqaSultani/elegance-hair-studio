@@ -1,6 +1,7 @@
 import { NavLink } from "react-router";
 import {
   CalendarDays,
+  Clock3,
   LayoutDashboard,
   Scissors,
   Settings,
@@ -20,6 +21,8 @@ const navigation: {
   { label: "Appointments", to: "/admin/appointments", icon: CalendarDays },
   { label: "Services", to: "/admin/services", icon: Scissors },
   { label: "Staff", to: "/admin/staff", icon: UsersRound },
+  { label: "Working Hours", to: "/admin/working-hours", icon: Clock3 },
+  { label: "Time Off", to: "/admin/time-off", icon: CalendarDays },
   { label: "Customers", to: "/admin/customers", icon: UserRound },
   { label: "Settings", to: "/admin/settings", icon: Settings },
 ];

@@ -12,16 +12,20 @@ import { authorize } from "../middleware/role.middleware.js";
 
 const router = Router();
 
-// All routes require ADMIN authentication
-router.use(authenticate, authorize("ADMIN"));
+router.use(authenticate);
 
-// Get working hours for a staff member
-router.get("/staff/:staffId", getWorkingHours);
+router.get(
+  "/staff/:staffId",
+  authorize("ADMIN", "STAFF"),
+  getWorkingHours
+);
 
-// Create or update working hours
-router.put("/staff/:staffId", saveStaffWorkingHour);
+router.put(
+  "/staff/:staffId",
+  authorize("ADMIN"),
+  saveStaffWorkingHour
+);
 
-// Delete a working hour
-router.delete("/:id", deleteStaffWorkingHour);
+router.delete("/:id", authorize("ADMIN"), deleteStaffWorkingHour);
 
 export default router;

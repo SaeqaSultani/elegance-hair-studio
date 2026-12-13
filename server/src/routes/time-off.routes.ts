@@ -12,16 +12,20 @@ import { authorize } from "../middleware/role.middleware.js";
 
 const router = Router();
 
-// Only Admin can manage staff time off
-router.use(authenticate, authorize("ADMIN"));
+router.use(authenticate);
 
-// Get all time off records for a staff member
-router.get("/staff/:staffId", getTimeOffs);
+router.get(
+  "/staff/:staffId",
+  authorize("ADMIN", "STAFF"),
+  getTimeOffs
+);
 
-// Create a time off record
-router.post("/staff/:staffId", createStaffTimeOff);
+router.post(
+  "/staff/:staffId",
+  authorize("ADMIN"),
+  createStaffTimeOff
+);
 
-// Delete a time off record
-router.delete("/:id", deleteStaffTimeOff);
+router.delete("/:id", authorize("ADMIN"), deleteStaffTimeOff);
 
 export default router;
