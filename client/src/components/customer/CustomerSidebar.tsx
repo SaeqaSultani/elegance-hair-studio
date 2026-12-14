@@ -77,6 +77,9 @@ const activeClass =
         <p className="mt-1 break-all text-[11px] text-gray-500">
           {user?.email}
         </p>
+        <p className="mt-3 text-[10px] uppercase tracking-wider text-[#927342]">
+                    Customer Account
+                </p>
       </div>
     </aside>
   );
