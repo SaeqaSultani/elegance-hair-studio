@@ -1,7 +1,31 @@
+
 import { Link } from "react-router";
 import { Arrow } from "./HomeShared";
+import { useAuth } from "../../context/AuthContext";
 
 export function BookingSection() {
+  const { user, status } = useAuth();
+
+  const bookingPath =
+    status === "loading" || !user
+      ? "/login"
+      : user.role === "ADMIN"
+        ? "/admin/dashboard"
+        : user.role === "STAFF"
+          ? "/staff/dashboard"
+          : "/book-appointment";
+
+  const bookingLabel =
+    status === "loading"
+      ? "Loading..."
+      : !user
+        ? "Login to Book"
+        : user.role === "ADMIN"
+          ? "Admin Dashboard"
+          : user.role === "STAFF"
+            ? "Staff Dashboard"
+            : "Book your appointment";
+
   return (
     <section className="booking" id="booking">
       <div className="booking-glow" />
@@ -20,8 +44,8 @@ export function BookingSection() {
           Reserve your personalized salon experience today.
         </p>
 
-        <Link className="button button-gold" to="/book-appointment">
-          Book your appointment <Arrow />
+        <Link className="button button-gold" to={bookingPath}>
+          {bookingLabel} <Arrow />
         </Link>
       </div>
 

@@ -5,14 +5,49 @@ import { photo } from './types'
 import { Arrow, LoadingCards } from './HomeShared'
 import { Link } from "react-router";
 import { Clock,DollarSign } from "lucide-react";
+import { useAuth } from "../../context/AuthContext";
+
 
 type Props = { services: ApiState<Service>; apiConfigured: boolean }
+
+function ServiceActionLink({
+  customerLabel,
+}: {
+  customerLabel: string;
+}) {
+  const { user, status } = useAuth();
+
+  const path =
+    status === "loading" || !user
+      ? "/login"
+      : user.role === "ADMIN"
+        ? "/admin/dashboard"
+        : user.role === "STAFF"
+          ? "/staff/dashboard"
+          : "/book-appointment";
+
+  const label =
+    status === "loading"
+      ? "Loading..."
+      : !user
+        ? "Login to Book"
+        : user.role === "ADMIN"
+          ? "Admin Dashboard"
+          : user.role === "STAFF"
+            ? "Staff Dashboard"
+            : customerLabel;
+
+  return (
+    <Link to={path}>
+      {label} <Arrow />
+    </Link>
+  );
+}
 
 function ServiceCard({ item, index }:
   { item: Service; index: number }) {
   const fallbackImages = ['photo-1522337360788-8b13dee7a37e', 'photo-1560869713-da86a9ecf5c4', 'photo-1521590832167-7bcbfaa6381f']
   return <article className="service-card"><div className="service-image-wrap"><SafeServiceImage src={item.imageUrl ?? item.image ?? photo(fallbackImages[index % fallbackImages.length])} alt={item.name ?? item.title ?? 'Salon service'} /></div><div className="service-info"><div><h3>{item.name ?? item.title ?? 'Signature service'}</h3><p>{item.description ?? ''}</p></div>
-  {/* <span className="service-price">{item.price ? `${item.price}` : ''}{item.durationMinutes ? ` · ${item.durationMinutes} min` : ''}</span> */}
   
   <div className="service-meta">
   {item.price != null && (
@@ -30,7 +65,8 @@ function ServiceCard({ item, index }:
   )}
 </div>
   
-  <Link to="/book-appointment">Book this service <Arrow /></Link></div></article>
+<ServiceActionLink customerLabel="Book this service" />
+</div></article>
 }
 
 
@@ -39,7 +75,8 @@ function ServiceCard({ item, index }:
 
 function CuratedCard({ title, text, image, alt }:
   { title: string; text: string; image: string; alt: string }) {
-  return <article className="service-card"><div className="service-image-wrap"><SafeServiceImage src={photo(image)} alt={alt} /></div><div className="service-info"><div><h3>{title}</h3><p>{text}</p></div><Link to="/book-appointment">Discover the experience <Arrow /></Link></div></article>
+  return <article className="service-card"><div className="service-image-wrap"><SafeServiceImage src={photo(image)} alt={alt} /></div><div className="service-info"><div><h3>{title}</h3><p>{text}</p></div>
+  <ServiceActionLink customerLabel="Discover the experience" /></div></article>
 }
 
 function SafeServiceImage({ src, alt }: { src: string; alt: string }) {

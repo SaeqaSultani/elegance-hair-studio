@@ -23,7 +23,7 @@ function RoutePlaceholder({ title, description }: Props) {
 
         <Link
           to="/"
-          className="inline-block bg-dark text-white px-8 py-4 text-sm hover:bg-gold hover:text-dark transition"
+          className="inline-block bg-dark !text-white px-8 py-4 text-sm hover:bg-gold hover:text-dark transition"
         >
           Return to Homepage
         </Link>

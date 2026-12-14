@@ -3,6 +3,7 @@ import type { ApiState, Stylist } from "./types";
 import { photo } from "./types";
 import { Link } from "react-router";
 import { Arrow, LoadingCards } from "./HomeShared";
+import { useAuth } from "../../context/AuthContext";
 
 export function StylistsSection({
   stylists,
@@ -11,6 +12,18 @@ export function StylistsSection({
   stylists: ApiState<Stylist>;
   apiConfigured: boolean;
 }) {
+
+  const { user, status } = useAuth();
+
+  const bookingPath =
+    status === "loading" || !user
+      ? "/login"
+      : user.role === "ADMIN"
+        ? "/admin/dashboard"
+        : user.role === "STAFF"
+          ? "/staff/dashboard"
+          : "/book-appointment";
+
   const activeStylists = stylists.data.filter(
     (person) => person.isActive
   );
@@ -56,15 +69,27 @@ export function StylistsSection({
             )}
             <Link
               className="text-link"
-              to="/book-appointment"
-              state={{
-                staffId: person.id,
-                staffName: fullName,
-              }}
+              to={bookingPath}
+              state={
+                user?.role === "CUSTOMER"
+                  ? {
+                    staffId: person.id,
+                    staffName: fullName,
+                  }
+                  : undefined
+              }
             >
-              Book with {fullName} <Arrow />
+              {status === "loading"
+                ? "Loading..."
+                : !user
+                  ? "Login to Book"
+                  : user.role === "ADMIN"
+                    ? "Admin Dashboard"
+                    : user.role === "STAFF"
+                      ? "Staff Dashboard"
+                      : `Book with ${fullName}`}
+              <Arrow />
             </Link>
-
           </article>
         );
       })

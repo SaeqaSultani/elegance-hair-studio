@@ -3,9 +3,34 @@ import { Link } from "react-router";
 
 import { Arrow, Brand } from "./HomeShared";
 import { navLinks } from "./types";
+import { useAuth } from "../../context/AuthContext";
 
 export function HomeHeader({ scrolled }: { scrolled: boolean }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { user, status } = useAuth();
+
+  const bookingPath =
+  status === "loading"
+    ? "/login"
+    : !user
+      ? "/login"
+      : user.role === "ADMIN"
+        ? "/admin/dashboard"
+        : user.role === "STAFF"
+          ? "/staff/dashboard"
+          : "/book-appointment";
+
+
+          const bookingLabel =
+    status === "loading"
+      ? "Loading..."
+      : !user
+        ? "Login to Book"
+        : user.role === "ADMIN"
+          ? "Admin Dashboard"
+          : user.role === "STAFF"
+            ? "Staff Dashboard"
+            : "Book your appointment";
 
   const closeMenu = () => setMenuOpen(false);
 
@@ -29,9 +54,9 @@ export function HomeHeader({ scrolled }: { scrolled: boolean }) {
 
           <Link
             className="button button-outline header-book"
-            to="/book-appointment"
+            to={bookingPath}
           >
-            Book appointment <Arrow />
+            {bookingLabel} <Arrow />
           </Link>
 
           <button
@@ -61,8 +86,8 @@ export function HomeHeader({ scrolled }: { scrolled: boolean }) {
           Login <Arrow />
         </Link>
 
-        <Link to="/book-appointment" onClick={closeMenu}>
-          Book appointment <Arrow />
+        <Link to={bookingPath} onClick={closeMenu}>
+          {bookingLabel} <Arrow />
         </Link>
       </nav>
     </header>
