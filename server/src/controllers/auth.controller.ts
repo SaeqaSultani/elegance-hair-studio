@@ -21,13 +21,17 @@ import {
 
 import type { AuthRequest } from "../middleware/auth.middleware.js";
 
+
+const isProduction = process.env.NODE_ENV === "production";
+
 const cookieOptions = {
   httpOnly: true,
-  secure: process.env.NODE_ENV === "production",
-  sameSite: "lax" as const,
+  secure: isProduction,
+  sameSite: (isProduction ? "none" : "lax") as "none" | "lax",
   path: "/api/auth",
   maxAge: 7 * 24 * 60 * 60 * 1000,
 };
+
 
 function getRefreshToken(req: Request): string | undefined {
   const cookieHeader = req.headers.cookie;
