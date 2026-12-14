@@ -13,8 +13,8 @@ export type SaveWorkingHourPayload = {
   dayOfWeek: number;
   startMinute: number;
   endMinute: number;
-  breakStartMinute: number | null;
-  breakEndMinute: number | null;
+  breakStartMinute: number;
+  breakEndMinute: number;
   isAvailable: boolean;
 };
 

@@ -26,13 +26,11 @@ const weekDays = [
   "Friday",
   "Saturday",
 ];
-
 type DayDraft = {
   dayOfWeek: number;
   isAvailable: boolean;
   startTime: string;
   endTime: string;
-  hasBreak: boolean;
   breakStartTime: string;
   breakEndTime: string;
 };
@@ -71,23 +69,20 @@ function createDayDrafts(workingHours: WorkingHour[]): DayDraft[] {
   return weekDays.map((_, dayOfWeek) => {
     const workingHour = byDay.get(dayOfWeek);
 
-    return {
-      dayOfWeek,
-      isAvailable: workingHour?.isAvailable ?? false,
-      startTime: minuteToTime(workingHour?.startMinute ?? 540),
-      endTime: minuteToTime(workingHour?.endMinute ?? 1020),
-      hasBreak:
-        workingHour?.breakStartMinute != null &&
-        workingHour.breakEndMinute != null,
-      breakStartTime:
-        workingHour?.breakStartMinute == null
-          ? ""
-          : minuteToTime(workingHour.breakStartMinute),
-      breakEndTime:
-        workingHour?.breakEndMinute == null
-          ? ""
-          : minuteToTime(workingHour.breakEndMinute),
-    };
+   return {
+  dayOfWeek,
+  isAvailable: workingHour?.isAvailable ?? false,
+  startTime: minuteToTime(workingHour?.startMinute ?? 540),
+  endTime: minuteToTime(workingHour?.endMinute ?? 1020),
+
+  breakStartTime: minuteToTime(
+    workingHour?.breakStartMinute ?? 780
+  ),
+
+  breakEndTime: minuteToTime(
+    workingHour?.breakEndMinute ?? 840
+  ),
+};
   });
 }
 
@@ -156,43 +151,24 @@ function AdminWorkingHoursPage() {
 
     const startMinute = timeToMinute(day.startTime);
     const endMinute = timeToMinute(day.endTime);
-    const breakStartMinute = day.hasBreak
-      ? timeToMinute(day.breakStartTime)
-      : null;
-    const breakEndMinute = day.hasBreak
-      ? timeToMinute(day.breakEndTime)
-      : null;
+    const breakStartMinute = timeToMinute(day.breakStartTime);
+const breakEndMinute = timeToMinute(day.breakEndTime);
 
-    if (
-      !day.startTime ||
-      !day.endTime ||
-      startMinute < 0 ||
-      endMinute < 0 ||
-      startMinute >= endMinute
-    ) {
-      setActionMessage({
-        kind: "error",
-        text: `${weekDays[day.dayOfWeek]}: end time must be after start time.`,
-      });
-      return;
-    }
-
-    if (
-      day.hasBreak &&
-      (!day.breakStartTime ||
-        !day.breakEndTime ||
-        breakStartMinute === null ||
-        breakEndMinute === null ||
-        breakStartMinute >= breakEndMinute ||
-        breakStartMinute < startMinute ||
-        breakEndMinute > endMinute)
-    ) {
-      setActionMessage({
-        kind: "error",
-        text: `${weekDays[day.dayOfWeek]}: break must be within working hours.`,
-      });
-      return;
-    }
+  if (
+  !day.breakStartTime ||
+  !day.breakEndTime ||
+  breakStartMinute < 0 ||
+  breakEndMinute < 0 ||
+  breakStartMinute >= breakEndMinute ||
+  breakStartMinute < startMinute ||
+  breakEndMinute > endMinute
+) {
+  setActionMessage({
+    kind: "error",
+    text: `${weekDays[day.dayOfWeek]}: valid break times within working hours are required.`,
+  });
+  return;
+}
 
     const payload: SaveWorkingHourPayload = {
       dayOfWeek: day.dayOfWeek,
@@ -426,7 +402,7 @@ function AdminWorkingHoursPage() {
                     <input
                       type="time"
                       value={day.breakStartTime}
-                      disabled={!day.isAvailable || !day.hasBreak}
+                      disabled={!day.isAvailable}
                       onChange={(event) =>
                         updateDay(day.dayOfWeek, {
                           breakStartTime: event.target.value,
@@ -445,7 +421,7 @@ function AdminWorkingHoursPage() {
                       inputMode="numeric"
                       pattern="(?:[01][0-9]|2[0-3]):[0-5][0-9]|24:00"
                       value={day.breakEndTime}
-                      disabled={!day.isAvailable || !day.hasBreak}
+                      disabled={!day.isAvailable}
                       onChange={(event) =>
                         updateDay(day.dayOfWeek, {
                           breakEndTime: event.target.value,
@@ -458,29 +434,12 @@ function AdminWorkingHoursPage() {
                 </div>
 
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                  <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-gray-600">
-                    <input
-                      type="checkbox"
-                      checked={day.hasBreak}
-                      disabled={!day.isAvailable}
-                      onChange={(event) =>
-                        updateDay(day.dayOfWeek, {
-                          hasBreak: event.target.checked,
-                          ...(event.target.checked
-                            ? {}
-                            : { breakStartTime: "", breakEndTime: "" }),
-                        })
-                      }
-                      className="h-4 w-4 accent-[#C6A15B]"
-                    />
-                    Configure a break
-                  </label>
+                 
                   <button
                     type="button"
                     onClick={() => void handleSave(day)}
-                    disabled={saveWorkingHour.isPending}
-                    className="inline-flex items-center gap-2 bg-[#171717] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#C6A15B] hover:text-[#171717] disabled:cursor-not-allowed disabled:opacity-50"
-                  >
+                    disabled={!day.isAvailable || saveWorkingHour.isPending}
+className="inline-flex items-center gap-2 bg-[#171717] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#C6A15B] hover:text-[#171717] disabled:cursor-not-allowed disabled:opacity-50"                  >
                     <Save size={14} aria-hidden="true" />
                     {saveWorkingHour.isPending ? "Saving..." : "Save day"}
                   </button>
