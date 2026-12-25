@@ -112,6 +112,7 @@ export async function getStaffById(id: string) {
 }
 
 // Create staff account and profile
+
 export async function createStaff(data: CreateStaffInput) {
   const existingUser = await prisma.user.findUnique({
     where: {
@@ -126,6 +127,26 @@ export async function createStaff(data: CreateStaffInput) {
   const passwordHash = await bcrypt.hash(data.password, 12);
 
   return prisma.$transaction(async (tx) => {
+    // Validate that all selected services exist and are active
+    const services = await tx.service.findMany({
+      where: {
+        id: {
+          in: data.serviceIds,
+        },
+        isActive: true,
+      },
+      select: {
+        id: true,
+      },
+    });
+
+    if (services.length !== data.serviceIds.length) {
+      throw new Error(
+        "One or more services are invalid or inactive"
+      );
+    }
+
+    // Create staff user account
     const user = await tx.user.create({
       data: {
         fullName: data.fullName,
@@ -136,11 +157,21 @@ export async function createStaff(data: CreateStaffInput) {
       },
     });
 
+    // Create staff profile and assign services
     const staffProfile = await tx.staffProfile.create({
       data: {
         userId: user.id,
         bio: data.bio,
         profileImage: data.profileImage,
+        staffServices: {
+          create: data.serviceIds.map((serviceId) => ({
+            service: {
+              connect: {
+                id: serviceId,
+              },
+            },
+          })),
+        },
       },
       include: {
         user: {
@@ -153,6 +184,11 @@ export async function createStaff(data: CreateStaffInput) {
             isActive: true,
           },
         },
+        staffServices: {
+          include: {
+            service: true,
+          },
+        },
       },
     });
 
@@ -160,21 +196,61 @@ export async function createStaff(data: CreateStaffInput) {
   });
 }
 
+
 // Update staff information and account status
+
 export async function updateStaff(
   id: string,
   data: UpdateStaffInput
 ) {
   return prisma.$transaction(async (tx) => {
+    // 1. Find existing staff member
     const existingStaff = await tx.staffProfile.findUnique({
       where: { id },
+      include: {
+        user: {
+          select: {
+            isActive: true,
+            role: true,
+          },
+        },
+      },
     });
 
     if (!existingStaff) {
       throw new Error("Staff member not found");
     }
 
-    // Update staff profile
+    // 2. Validate service assignments when provided
+    if (data.serviceIds !== undefined) {
+      if (
+        !existingStaff.isActive ||
+        !existingStaff.user.isActive ||
+        existingStaff.user.role !== "STAFF"
+      ) {
+        throw new Error("Active staff member not found");
+      }
+
+      const services = await tx.service.findMany({
+        where: {
+          id: {
+            in: data.serviceIds,
+          },
+          isActive: true,
+        },
+        select: {
+          id: true,
+        },
+      });
+
+      if (services.length !== data.serviceIds.length) {
+        throw new Error(
+          "One or more services are invalid or inactive"
+        );
+      }
+    }
+
+    // 3. Update staff profile
     await tx.staffProfile.update({
       where: { id },
       data: {
@@ -190,7 +266,7 @@ export async function updateStaff(
       },
     });
 
-    // Update related user account
+    // 4. Update user account
     await tx.user.update({
       where: {
         id: existingStaff.userId,
@@ -208,7 +284,23 @@ export async function updateStaff(
       },
     });
 
-    // Return updated staff information
+    // 5. Replace service assignments
+    if (data.serviceIds !== undefined) {
+      await tx.staffService.deleteMany({
+        where: {
+          staffId: id,
+        },
+      });
+
+      await tx.staffService.createMany({
+        data: data.serviceIds.map((serviceId) => ({
+          staffId: id,
+          serviceId,
+        })),
+      });
+    }
+
+    // 6. Return updated staff with services
     return tx.staffProfile.findUnique({
       where: { id },
       include: {
@@ -222,10 +314,16 @@ export async function updateStaff(
             isActive: true,
           },
         },
+        staffServices: {
+          include: {
+            service: true,
+          },
+        },
       },
     });
   });
 }
+
 
 // Deactivate staff member
 export async function deactivateStaff(id: string) {

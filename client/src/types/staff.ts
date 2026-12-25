@@ -29,6 +29,7 @@ export type CreateAdminStaffPayload = {
   phone?: string;
   bio?: string;
   profileImage?: string;
+  serviceIds: string[];
 };
 
 export type UpdateAdminStaffPayload = {
@@ -36,4 +37,5 @@ export type UpdateAdminStaffPayload = {
   phone?: string;
   bio?: string;
   profileImage?: string;
+  serviceIds?: string[];
 };

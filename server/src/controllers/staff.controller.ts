@@ -121,16 +121,27 @@ export async function createNewStaff(
       message: "Staff member created successfully",
       data: staff,
     });
-  } catch (error) {
-    if (
-      error instanceof Error &&
-      error.message === "Email is already registered"
-    ) {
-      return res.status(409).json({
-        success: false,
-        message: error.message,
-      });
+    } catch (error) {
+    if (error instanceof Error) {
+      if (error.message === "Email is already registered") {
+        return res.status(409).json({
+          success: false,
+          message: error.message,
+        });
+      }
+
+      if (
+        error.message ===
+        "One or more services are invalid or inactive"
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: error.message,
+        });
+      }
     }
+
+    console.error("Create Staff Error:", error);
 
     return res.status(500).json({
       success: false,
@@ -170,12 +181,36 @@ export async function updateExistingStaff(
       message: "Staff member updated successfully",
       data: staff,
     });
-  } catch {
+ 
+  } catch (error) {
+    if (error instanceof Error) {
+      if (error.message === "Staff member not found") {
+        return res.status(404).json({
+          success: false,
+          message: error.message,
+        });
+      }
+
+      if (
+        error.message === "Active staff member not found" ||
+        error.message ===
+          "One or more services are invalid or inactive"
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: error.message,
+        });
+      }
+    }
+
+    console.error("Update Staff Error:", error);
+
     return res.status(500).json({
       success: false,
       message: "Failed to update staff member",
     });
   }
+
 }
 
 // PATCH /api/staff/:id/deactivate

@@ -19,7 +19,6 @@ import type { Service } from "../../components/home/types";
 import { useAdminStaff } from "../../hooks/useAdminStaff";
 import { useSaveAdminStaff } from "../../hooks/useSaveAdminStaff";
 import { useSetAdminStaffActive } from "../../hooks/useSetAdminStaffActive";
-import { useAssignAdminStaffServices } from "../../hooks/useAssignAdminStaffServices";
 import { useServices } from "../../hooks/useServices";
 
 type StaffFilter = "ALL" | "ACTIVE" | "INACTIVE";
@@ -112,11 +111,10 @@ function StaffCard({
               {staff.user.fullName}
             </h2>
             <span
-              className={`border px-2 py-1 text-[9px] font-semibold ${
-                active
-                  ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                  : "border-stone-200 bg-stone-100 text-stone-600"
-              }`}
+              className={`border px-2 py-1 text-[9px] font-semibold ${active
+                ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                : "border-stone-200 bg-stone-100 text-stone-600"
+                }`}
             >
               {active ? "Active" : "Inactive"}
             </span>
@@ -178,11 +176,10 @@ function StaffCard({
           type="button"
           onClick={() => onToggleActive(staff)}
           disabled={isUpdating}
-          className={`inline-flex items-center gap-2 border px-3 py-2.5 text-xs transition disabled:cursor-not-allowed disabled:opacity-50 ${
-            active
-              ? "border-red-200 text-red-600 hover:bg-red-50"
-              : "border-emerald-200 text-emerald-700 hover:bg-emerald-50"
-          }`}
+          className={`inline-flex items-center gap-2 border px-3 py-2.5 text-xs transition disabled:cursor-not-allowed disabled:opacity-50 ${active
+            ? "border-red-200 text-red-600 hover:bg-red-50"
+            : "border-emerald-200 text-emerald-700 hover:bg-emerald-50"
+            }`}
         >
           {active ? (
             <UserRoundX size={14} aria-hidden="true" />
@@ -206,12 +203,9 @@ function StaffFormDialog({
   selectedServiceIds,
   setSelectedServiceIds,
   profileError,
-  assignmentError,
   isSaving,
-  isAssigning,
   onClose,
   onSaveProfile,
-  onAssignServices,
 }: {
   staff: ManagedStaff | null;
   draft: StaffDraft;
@@ -222,12 +216,9 @@ function StaffFormDialog({
   selectedServiceIds: string[];
   setSelectedServiceIds: (serviceIds: string[]) => void;
   profileError: string | null;
-  assignmentError: string | null;
   isSaving: boolean;
-  isAssigning: boolean;
   onClose: () => void;
   onSaveProfile: (event: FormEvent<HTMLFormElement>) => void;
-  onAssignServices: (event: FormEvent<HTMLFormElement>) => void;
 }) {
   function updateField(field: keyof StaffDraft, value: string) {
     setDraft({ ...draft, [field]: value });
@@ -241,16 +232,11 @@ function StaffFormDialog({
     );
   }
 
-  const canAssignServices = staff ? isStaffActive(staff) : false;
-  const canClose = !isSaving && !isAssigning;
-
+  const canClose = !isSaving;
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4"
       role="presentation"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget && canClose) onClose();
-      }}
     >
       <section
         role="dialog"
@@ -329,7 +315,7 @@ function StaffFormDialog({
             {!staff && (
               <label className="block">
                 <span className="mb-1.5 block text-xs font-medium">
-                  Temporary password <span className="text-red-600">*</span>
+                  Password <span className="text-red-600">*</span>
                 </span>
                 <input
                   required
@@ -341,10 +327,74 @@ function StaffFormDialog({
                     updateField("password", event.target.value)
                   }
                   className="w-full border border-black/15 px-3 py-3 text-sm outline-none focus:border-[#C6A15B]"
-                  placeholder="At least 8 characters"
+                  placeholder="Enter password (minimum 8 characters)"
                 />
               </label>
             )}
+
+
+            <div className="border-t border-black/10 pt-5">
+              <div>
+                <p className="text-[10px] uppercase tracking-[0.2em] text-[#927342]">
+                  Service Assignments
+                </p>
+                <h3 className="mt-1 font-display text-2xl">
+                  Services this staff member can provide
+                </h3>
+                <p className="mt-1 text-[11px] text-gray-500">
+                  {!staff || isStaffActive(staff)
+                    ? "Select at least one active service. This is required."
+                    : "Service assignments are unavailable while this staff member is inactive. Reactivate the account to manage services."}
+                </p>
+              </div>
+
+              {servicesError ? (
+                <p className="mt-4 border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+                  Unable to load services. Please try again.
+                </p>
+              ) : servicesLoading ? (
+                <div className="mt-4 h-20 animate-pulse bg-[#F1EEE8]" />
+              ) : services.length === 0 ? (
+                <p className="mt-4 border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+                  No active services are available. Create an active service first.
+                </p>
+              ) : (
+                <div
+                  className={`mt-4 grid gap-2 sm:grid-cols-2 ${staff && !isStaffActive(staff)
+                      ? "pointer-events-none opacity-50"
+                      : ""
+                    }`}
+                >
+                  {services.map((service) => {
+                    const checked = selectedServiceIds.includes(service.id);
+
+                    return (
+                      <label
+                        key={service.id}
+                        className={`flex cursor-pointer items-start gap-3 border p-3 transition ${checked
+                          ? "border-[#C6A15B] bg-[#F3E8D2]/50"
+                          : "border-black/10 hover:bg-[#FAF8F4]"
+                          }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          disabled={isSaving || (!!staff && !isStaffActive(staff))} onChange={() => toggleService(service.id)}
+                          className="mt-0.5 accent-[#927342] disabled:cursor-not-allowed"
+                        />
+                        <span className="text-xs">{service.name}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              )}
+
+              <p className="mt-3 text-[10px] text-gray-500">
+                Selected services: {selectedServiceIds.length}
+              </p>
+            </div>
+
+
 
             <label className="block">
               <span className="mb-1.5 block text-xs font-medium">
@@ -403,120 +453,36 @@ function StaffFormDialog({
             <div className="flex justify-end border-t border-black/10 pt-4">
               <button
                 type="submit"
-                disabled={isSaving || isAssigning}
-                className="inline-flex items-center gap-2 bg-[#171717] px-5 py-3 text-xs font-medium text-white transition hover:bg-[#C6A15B] hover:text-[#171717] disabled:cursor-not-allowed disabled:opacity-50"
+                disabled={
+                  isSaving ||
+                  ((!staff || isStaffActive(staff)) &&
+                    (
+                      servicesLoading ||
+                      servicesError ||
+                      services.length === 0 ||
+                      selectedServiceIds.length === 0
+                    ))
+                } className="inline-flex items-center gap-2 bg-[#171717] px-5 py-3 text-xs font-medium text-white transition hover:bg-[#C6A15B] hover:text-[#171717] disabled:cursor-not-allowed disabled:opacity-50"
               >
+
                 {isSaving && (
-                  <RefreshCw size={14} className="animate-spin" aria-hidden="true" />
+                  <RefreshCw
+                    size={14}
+                    className="animate-spin"
+                    aria-hidden="true"
+                  />
                 )}
+
                 {isSaving
                   ? "Saving..."
                   : staff
-                    ? "Save profile"
+                    ? "Save Changes"
                     : "Create account"}
               </button>
             </div>
           </form>
 
-          {staff && (
-            <form
-              onSubmit={onAssignServices}
-              className="border-t border-black/10 pt-5"
-            >
-              <div>
-                <p className="text-[10px] uppercase tracking-[0.2em] text-[#927342]">
-                  Assignments
-                </p>
-                <h3 className="mt-1 font-display text-2xl">
-                  Services this staff member can provide
-                </h3>
-                <p className="mt-1 text-[11px] text-gray-500">
-                  Select at least one active service.
-                </p>
-              </div>
 
-                {!canAssignServices && (
-                  <p className="mt-4 border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
-                    Reactivate this staff account before changing its service
-                    assignments.
-                  </p>
-                )}
-
-              {servicesError ? (
-                <p className="mt-4 text-xs text-red-700">
-                  Unable to load active services. Close this form and try again.
-                </p>
-              ) : servicesLoading ? (
-                <div className="mt-4 h-20 animate-pulse bg-[#F1EEE8]" />
-              ) : services.length === 0 ? (
-                <p className="mt-4 border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
-                  No active services are available to assign.
-                </p>
-              ) : (
-                <div className="mt-4 grid gap-2 sm:grid-cols-2">
-                  {services.map((service) => {
-                    const checked = selectedServiceIds.includes(service.id);
-
-                    return (
-                      <label
-                        key={service.id}
-                        className={`flex cursor-pointer items-start gap-3 border p-3 transition ${
-                          checked
-                            ? "border-[#C6A15B] bg-[#F3E8D2]/50"
-                            : "border-black/10 hover:bg-[#FAF8F4]"
-                        }`}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          disabled={!canAssignServices || isAssigning}
-                          onChange={() => toggleService(service.id)}
-                          className="mt-0.5 accent-[#927342] disabled:cursor-not-allowed"
-                        />
-                        <span className="text-xs">{service.name}</span>
-                      </label>
-                    );
-                  })}
-                </div>
-              )}
-
-              {assignmentError && (
-                <p
-                  role="alert"
-                  className="mt-3 border border-red-200 bg-red-50 px-3 py-2.5 text-xs text-red-700"
-                >
-                  {assignmentError}
-                </p>
-              )}
-
-              {staff.staffServices.some(({ service }) => !service.isActive) && (
-                <p className="mt-3 text-[10px] text-gray-500">
-                  Inactive services cannot be newly assigned. Existing
-                  inactive assignments will be replaced when you save.
-                </p>
-              )}
-
-              <div className="mt-4 flex justify-end">
-                <button
-                  type="submit"
-                  disabled={
-                    isAssigning ||
-                    isSaving ||
-                    !canAssignServices ||
-                    servicesLoading ||
-                    servicesError ||
-                    services.length === 0
-                  }
-                  className="inline-flex items-center gap-2 border border-[#C6A15B] px-5 py-3 text-xs font-medium transition hover:bg-[#F7F3ED] disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {isAssigning && (
-                    <RefreshCw size={14} className="animate-spin" aria-hidden="true" />
-                  )}
-                  {isAssigning ? "Saving..." : "Save services"}
-                </button>
-              </div>
-            </form>
-          )}
         </div>
       </section>
     </div>
@@ -531,7 +497,6 @@ function AdminStaffPage() {
   const [draft, setDraft] = useState<StaffDraft>(emptyDraft);
   const [selectedServiceIds, setSelectedServiceIds] = useState<string[]>([]);
   const [profileError, setProfileError] = useState<string | null>(null);
-  const [assignmentError, setAssignmentError] = useState<string | null>(null);
   const [staffNotice, setStaffNotice] = useState<string | null>(null);
   const [staffActionError, setStaffActionError] = useState<string | null>(null);
 
@@ -545,7 +510,6 @@ function AdminStaffPage() {
   const servicesQuery = useServices();
   const saveStaff = useSaveAdminStaff();
   const setStaffActive = useSetAdminStaffActive();
-  const assignServices = useAssignAdminStaffServices();
 
   const activeServices = (servicesQuery.data ?? []).filter(
     (service): service is ActiveServiceChoice =>
@@ -576,7 +540,6 @@ function AdminStaffPage() {
     setDraft(emptyDraft);
     setSelectedServiceIds([]);
     setProfileError(null);
-    setAssignmentError(null);
     setStaffNotice(null);
     setIsFormOpen(true);
   }
@@ -597,30 +560,62 @@ function AdminStaffPage() {
         .map(({ serviceId }) => serviceId)
     );
     setProfileError(null);
-    setAssignmentError(null);
     setStaffNotice(null);
     setIsFormOpen(true);
   }
 
   function closeForm() {
-    if (saveStaff.isPending || assignServices.isPending) return;
+    if (saveStaff.isPending) return;
+
     setIsFormOpen(false);
     setProfileError(null);
-    setAssignmentError(null);
   }
 
-  async function handleSaveProfile(event: FormEvent<HTMLFormElement>) {
+  async function handleSaveProfile(
+    event: FormEvent<HTMLFormElement>
+  ) {
     event.preventDefault();
+
     setProfileError(null);
 
     const fullName = draft.fullName.trim();
+
     if (fullName.length < 2) {
       setProfileError("Name must contain at least 2 characters.");
       return;
     }
 
+    // Active staff and new staff must have at least one service.
+    const shouldUpdateServices =
+      !staffToEdit || isStaffActive(staffToEdit);
+
+    if (shouldUpdateServices) {
+      if (servicesQuery.isLoading) {
+        setProfileError("Please wait until services are loaded.");
+        return;
+      }
+
+      if (servicesQuery.isError) {
+        setProfileError(
+          "Services could not be loaded. Please try again."
+        );
+        return;
+      }
+
+      if (activeServices.length === 0) {
+        setProfileError("No active services are available.");
+        return;
+      }
+
+      if (selectedServiceIds.length === 0) {
+        setProfileError("Select at least one active service.");
+        return;
+      }
+    }
+
     try {
       if (staffToEdit) {
+        // Update profile and services in ONE API request.
         await saveStaff.mutateAsync({
           kind: "update",
           staffId: staffToEdit.id,
@@ -628,55 +623,57 @@ function AdminStaffPage() {
             fullName,
             phone: draft.phone.trim(),
             bio: draft.bio.trim(),
+
             ...(draft.profileImage.trim()
               ? { profileImage: draft.profileImage.trim() }
               : {}),
+
+            // Inactive staff cannot update service assignments.
+            ...(shouldUpdateServices
+              ? { serviceIds: selectedServiceIds }
+              : {}),
           },
         });
-        setStaffNotice("Staff profile updated.");
+
+        setStaffNotice(
+          shouldUpdateServices
+            ? "Staff profile and services updated."
+            : "Staff profile updated."
+        );
       } else {
+        // Create staff with assigned services.
         await saveStaff.mutateAsync({
           kind: "create",
           payload: {
             fullName,
             email: draft.email.trim(),
             password: draft.password,
-            ...(draft.phone.trim() ? { phone: draft.phone.trim() } : {}),
-            ...(draft.bio.trim() ? { bio: draft.bio.trim() } : {}),
+            serviceIds: selectedServiceIds,
+
+            ...(draft.phone.trim()
+              ? { phone: draft.phone.trim() }
+              : {}),
+
+            ...(draft.bio.trim()
+              ? { bio: draft.bio.trim() }
+              : {}),
+
             ...(draft.profileImage.trim()
               ? { profileImage: draft.profileImage.trim() }
               : {}),
           },
         });
-        setStaffNotice("Staff account created successfully.");
-        setIsFormOpen(false);
+
+        setStaffNotice("Staff member created successfully.");
       }
+
+      closeForm();
     } catch (error) {
       setProfileError(getStaffErrorMessage(error));
     }
   }
 
-  async function handleAssignServices(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setAssignmentError(null);
 
-    if (!staffToEdit) return;
-    if (selectedServiceIds.length === 0) {
-      setAssignmentError("Select at least one active service.");
-      return;
-    }
-
-    try {
-      await assignServices.mutateAsync({
-        staffId: staffToEdit.id,
-        serviceIds: selectedServiceIds,
-      });
-      setStaffNotice("Staff services updated.");
-      setAssignmentError(null);
-    } catch (error) {
-      setAssignmentError(getStaffErrorMessage(error));
-    }
-  }
 
   function handleToggleActive(staff: ManagedStaff) {
     const isActive = isStaffActive(staff);
@@ -827,11 +824,10 @@ function AdminStaffPage() {
               type="button"
               onClick={() => setFilter(value)}
               aria-pressed={filter === value}
-              className={`border px-3 py-2 text-[10px] transition ${
-                filter === value
-                  ? "border-[#171717] bg-[#171717] text-white"
-                  : "border-black/10 text-gray-600 hover:bg-[#F7F3ED]"
-              }`}
+              className={`border px-3 py-2 text-[10px] transition ${filter === value
+                ? "border-[#171717] bg-[#171717] text-white"
+                : "border-black/10 text-gray-600 hover:bg-[#F7F3ED]"
+                }`}
             >
               {label}
             </button>
@@ -924,12 +920,9 @@ function AdminStaffPage() {
           selectedServiceIds={selectedServiceIds}
           setSelectedServiceIds={setSelectedServiceIds}
           profileError={profileError}
-          assignmentError={assignmentError}
           isSaving={saveStaff.isPending}
-          isAssigning={assignServices.isPending}
           onClose={closeForm}
           onSaveProfile={(event) => void handleSaveProfile(event)}
-          onAssignServices={(event) => void handleAssignServices(event)}
         />
       )}
     </main>

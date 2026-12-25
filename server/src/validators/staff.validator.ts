@@ -1,6 +1,14 @@
 
 import { z } from "zod";
 
+const serviceIdsSchema = z
+  .array(z.string().min(1))
+  .min(1, "At least one service is required")
+  .refine(
+    (ids) => new Set(ids).size === ids.length,
+    "Duplicate service IDs are not allowed"
+  );
+
 export const createStaffSchema = z.object({
   fullName: z.string().min(2),
   email: z.string().email(),
@@ -8,7 +16,11 @@ export const createStaffSchema = z.object({
   phone: z.string().optional(),
   bio: z.string().optional(),
   profileImage: z.string().url().optional(),
+  serviceIds: serviceIdsSchema,
 });
+
+
+
 
 export const updateStaffSchema = z.object({
   fullName: z.string().min(2).optional(),
@@ -16,16 +28,12 @@ export const updateStaffSchema = z.object({
   bio: z.string().optional(),
   profileImage: z.string().url().optional(),
   isActive: z.boolean().optional(),
+  serviceIds: serviceIdsSchema.optional(),
 });
 
+
 export const assignServicesSchema = z.object({
-  serviceIds: z
-    .array(z.string().min(1))
-    .min(1, "At least one service is required")
-    .refine(
-      (ids) => new Set(ids).size === ids.length,
-      "Duplicate service IDs are not allowed"
-    ),
+  serviceIds: serviceIdsSchema,
 });
 
 export type CreateStaffInput = z.infer<typeof createStaffSchema>;
