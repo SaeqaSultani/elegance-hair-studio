@@ -69,20 +69,20 @@ function createDayDrafts(workingHours: WorkingHour[]): DayDraft[] {
   return weekDays.map((_, dayOfWeek) => {
     const workingHour = byDay.get(dayOfWeek);
 
-   return {
-  dayOfWeek,
-  isAvailable: workingHour?.isAvailable ?? false,
-  startTime: minuteToTime(workingHour?.startMinute ?? 540),
-  endTime: minuteToTime(workingHour?.endMinute ?? 1020),
+    return {
+      dayOfWeek,
+      isAvailable: workingHour?.isAvailable ?? false,
+      startTime: minuteToTime(workingHour?.startMinute ?? 540),
+      endTime: minuteToTime(workingHour?.endMinute ?? 1020),
 
-  breakStartTime: minuteToTime(
-    workingHour?.breakStartMinute ?? 780
-  ),
+      breakStartTime: minuteToTime(
+        workingHour?.breakStartMinute ?? 780
+      ),
 
-  breakEndTime: minuteToTime(
-    workingHour?.breakEndMinute ?? 840
-  ),
-};
+      breakEndTime: minuteToTime(
+        workingHour?.breakEndMinute ?? 840
+      ),
+    };
   });
 }
 
@@ -152,23 +152,23 @@ function AdminWorkingHoursPage() {
     const startMinute = timeToMinute(day.startTime);
     const endMinute = timeToMinute(day.endTime);
     const breakStartMinute = timeToMinute(day.breakStartTime);
-const breakEndMinute = timeToMinute(day.breakEndTime);
+    const breakEndMinute = timeToMinute(day.breakEndTime);
 
-  if (
-  !day.breakStartTime ||
-  !day.breakEndTime ||
-  breakStartMinute < 0 ||
-  breakEndMinute < 0 ||
-  breakStartMinute >= breakEndMinute ||
-  breakStartMinute < startMinute ||
-  breakEndMinute > endMinute
-) {
-  setActionMessage({
-    kind: "error",
-    text: `${weekDays[day.dayOfWeek]}: valid break times within working hours are required.`,
-  });
-  return;
-}
+    if (
+      !day.breakStartTime ||
+      !day.breakEndTime ||
+      breakStartMinute < 0 ||
+      breakEndMinute < 0 ||
+      breakStartMinute >= breakEndMinute ||
+      breakStartMinute < startMinute ||
+      breakEndMinute > endMinute
+    ) {
+      setActionMessage({
+        kind: "error",
+        text: `${weekDays[day.dayOfWeek]}: valid break times within working hours are required.`,
+      });
+      return;
+    }
 
     const payload: SaveWorkingHourPayload = {
       dayOfWeek: day.dayOfWeek,
@@ -273,11 +273,10 @@ const breakEndMinute = timeToMinute(day.breakEndTime);
       {actionMessage && (
         <p
           role={actionMessage.kind === "error" ? "alert" : "status"}
-          className={`mb-5 border px-4 py-3 text-sm ${
-            actionMessage.kind === "error"
+          className={`mb-5 border px-4 py-3 text-sm ${actionMessage.kind === "error"
               ? "border-red-200 bg-red-50 text-red-700"
               : "border-emerald-200 bg-emerald-50 text-emerald-700"
-          }`}
+            }`}
         >
           {actionMessage.text}
         </p>
@@ -380,7 +379,7 @@ const breakEndMinute = timeToMinute(day.breakEndTime);
                       End time
                     </span>
                     <input
-                      type="text"
+                      type="time"
                       inputMode="numeric"
                       pattern="(?:[01][0-9]|2[0-3]):[0-5][0-9]|24:00"
                       value={day.endTime}
@@ -417,7 +416,7 @@ const breakEndMinute = timeToMinute(day.breakEndTime);
                       Break ends
                     </span>
                     <input
-                      type="text"
+                      type="time"
                       inputMode="numeric"
                       pattern="(?:[01][0-9]|2[0-3]):[0-5][0-9]|24:00"
                       value={day.breakEndTime}
@@ -434,12 +433,12 @@ const breakEndMinute = timeToMinute(day.breakEndTime);
                 </div>
 
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                 
+
                   <button
                     type="button"
                     onClick={() => void handleSave(day)}
                     disabled={!day.isAvailable || saveWorkingHour.isPending}
-className="inline-flex items-center gap-2 bg-[#171717] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#C6A15B] hover:text-[#171717] disabled:cursor-not-allowed disabled:opacity-50"                  >
+                    className="inline-flex items-center gap-2 bg-[#171717] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#C6A15B] hover:text-[#171717] disabled:cursor-not-allowed disabled:opacity-50"                  >
                     <Save size={14} aria-hidden="true" />
                     {saveWorkingHour.isPending ? "Saving..." : "Save day"}
                   </button>
